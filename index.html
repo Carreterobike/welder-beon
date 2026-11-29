@@ -995,7 +995,7 @@ const HOPT={arco:['Corto','Pulsado','Spray'],sin:['ON','OFF'],gat:['2T','4T'],cr
  gas:{fe:['Ar + 8% CO₂','Ar + 10% CO₂','Ar + 18% CO₂','CO₂ 100%'],inox:['Ar + 2% CO₂','Ar + 2% O₂','Ar + 3% CO₂']}};
 const HNUM={volt:[5,60,0.25,'V'],corr:[-10,10,0.25,'V'],vel:[0.5,25,0.1,'m/min'],caudal:[4,30,1,'l/min'],stick:[5,30,1,'mm']};
 const hf=v=>v==null||v===''?'—':typeof v==='number'?(Number.isInteger(v*10)?v.toFixed(1):String(Math.round(v*100)/100)).replace('.',','):v;
-function hSave(){try{localStorage.setItem('wbHilo',JSON.stringify(HV))}catch(x){}if(db)try{db.doc('ajustes/hilo').set(JSON.parse(JSON.stringify(HV))).catch(()=>{})}catch(x){}}
+let hLocalT=0,hTimer=null;const hFlush=()=>{if(hTimer){clearTimeout(hTimer);hTimer=null;if(db)try{db.doc('ajustes/hilo').set(JSON.parse(JSON.stringify(HV))).catch(()=>{})}catch(x){}}};addEventListener('pagehide',hFlush);document.addEventListener('visibilitychange',()=>{if(document.hidden)hFlush()});function hSave(){hLocalT=Date.now();try{localStorage.setItem('wbHilo',JSON.stringify(HV))}catch(x){}clearTimeout(hTimer);hTimer=setTimeout(()=>{hTimer=null;hLocalT=Date.now();if(db)try{db.doc('ajustes/hilo').set(JSON.parse(JSON.stringify(HV))).catch(()=>{})}catch(x){}},700)}
 // Recomendación (lo que más se repite entre fuentes)
 function hRec(m){const d=hv().diam||1.0;const r=Math.round;
  return m==='inox'?{
@@ -1799,7 +1799,7 @@ function goView(v){for(const x of document.querySelectorAll('nav button'))x.setA
   for(const x of document.querySelectorAll('.view'))x.classList.toggle('on',x.id==='v-'+v);window.scrollTo(0,0);if(v==='pla')renderPlanos()}
 
 /* Auto-actualizar */
-const APPV='20261129164117';
+const APPV='20261129164818';
 (function(){
   if(!GHMODE||location.protocol!=='https:')return;
   try{if(sessionStorage.getItem('wbUpdDone')===APPV){sessionStorage.removeItem('wbUpdDone');toast('✓ App actualizada')}}catch(x){}
@@ -1898,7 +1898,7 @@ function drawIconOld(){const c=document.createElement('canvas');c.width=c.height
   try{db=await claude.use('db')}catch(x){}
   if(!db&&GHMODE){$('syncCard').hidden=false;GH.ui();if(!GH.cfg){$('listMsg').textContent='Conecta la sincronización para guardar.';renderPlanos();return}db=GH.db;assets=GH.assets;GH.start()}
   if(!db){$('listMsg').textContent='El guardado no está disponible en esta vista.';renderPlanos();return}
-  db.doc('ajustes/hilo').onSnapshot(s=>{if(s.exists){const d=s.data();if(d&&typeof d==='object'&&JSON.stringify(d)!==JSON.stringify(HV)){HV=d;try{localStorage.setItem('wbHilo',JSON.stringify(HV))}catch(x){}if(!hEdit)try{renderU82()}catch(x){}}}else if(Object.keys(HV).length)hSave()},()=>{});
+  db.doc('ajustes/hilo').onSnapshot(s=>{if(Date.now()-hLocalT<3000)return;if(s.exists){const d=s.data();if(d&&typeof d==='object'&&JSON.stringify(d)!==JSON.stringify(HV)){HV=d;try{localStorage.setItem('wbHilo',JSON.stringify(HV))}catch(x){}if(!hEdit)try{renderU82()}catch(x){}}}else if(Object.keys(HV).length)hSave()},()=>{});
   db.doc('ajustes/materiales').onSnapshot(s=>{if(s.exists){const d=s.data();let nl;if(d&&Array.isArray(d.all)&&d.all.length){nl=d.all}else if(d&&Array.isArray(d.list)){nl=BASEM.map(m=>({...m})).concat(d.list)}else return;matsBase=JSON.parse(JSON.stringify(nl));if(JSON.stringify(nl)===JSON.stringify(mlist))return;mlist=nl;histSinMats();try{localStorage.setItem('wbMats2',JSON.stringify(mlist))}catch(x){}fixMat();renderAll()}},()=>{});
   // Material que David pidió añadir: se pone una vez en su cuenta (si luego lo borra, no vuelve).
   // Se mira en cada sincronización hasta que quede guardado de verdad en el servidor.
