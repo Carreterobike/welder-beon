@@ -230,6 +230,11 @@ input,textarea,select{background:var(--card2);color:var(--ink);border-color:var(
 .u8top{display:flex;justify-content:space-between;border-bottom:2px solid #2b2f8f;font-size:13px;padding-bottom:3px}.u8big{flex:1;display:flex;flex-direction:column;justify-content:center;gap:2px;padding:6px 0}.u8big>div{display:flex;align-items:baseline;justify-content:center;gap:6px;font:800 22px ui-monospace,Menlo,monospace}.u8big b{font-size:34px;display:inline-block;min-width:4.2ch;text-align:right;font-variant-numeric:tabular-nums}.u8big small{display:inline-block;min-width:6.5ch;text-align:left}.u8big i{font-style:normal;margin-right:auto;font-size:20px}.u8big small{font-size:13px;font-weight:600}
 .u8l.on,.u8bl.on{background:#2b2f8f;color:#dfeef2}.u8bl{border-radius:4px;cursor:pointer;padding:0 4px}.u8list{max-height:260px;overflow:auto}.u8soft button{background:linear-gradient(#8c6f80,#6f7da0);color:#fff;font:700 10px ui-monospace,Menlo,monospace;text-align:center;padding:4px 2px;border-radius:2px;min-height:32px;border:0;line-height:1.1;cursor:pointer}.u8soft button.on{background:#2b2f8f;outline:2px solid #fff}.u8soft button:disabled{opacity:.5;cursor:default}.u8soft button:active{filter:brightness(1.3)}
 .u8l{gap:8px}.u8l .u8k{min-width:0;overflow:hidden;text-overflow:ellipsis}.u8l .u8v{flex-shrink:0}.u8h{border-color:#1f2a1f!important}.u8top{border-color:#1f2a1f!important}
+.u8hint{outline:4px solid #ff3b30!important;outline-offset:2px;animation:u8p 1s infinite}@keyframes u8p{50%{outline-color:rgba(255,59,48,.25)}}.u8k1 button.u8hint{outline:none!important;background:#ff3b30!important;color:#fff!important;animation:u8q 1s infinite}@keyframes u8q{50%{background:rgba(255,59,48,.35)}}
+.u8guide{background:#3a2a00;border:2px solid var(--y);border-radius:10px;padding:8px 10px;margin-bottom:8px;font-size:16px}.u8msg{background:#2a2a2a;border-left:4px solid var(--y);padding:6px 8px;margin-bottom:8px}
+.tl{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:8px 0 4px;color:#bbb;font-size:15px}.tl input{flex:1;min-width:80px}.tl select{background:#222;color:#fff;border:1px solid #555;border-radius:8px;padding:6px}
+.tcard{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;text-align:left;background:#1d1d1d;border:1px solid #3a3a3a;border-radius:10px;padding:10px 12px;margin:6px 0;color:#fff;cursor:pointer}.tcard span{color:#aaa;font-size:14px}
+#trab .btn{margin:6px 6px 0 0}
 .u8dev button,.u8info button{touch-action:manipulation;-webkit-user-select:none;user-select:none}
 .u8dev{display:grid;grid-template-columns:34px 1fr 34px;align-items:center;background:#1a1a1a;border-radius:20px;padding:10px 4px;box-shadow:0 6px 14px rgba(0,0,0,.5),inset 0 0 0 2px #333}
 .u8side{display:flex;flex-direction:column;align-items:center;gap:6px}.u8side.l{justify-content:flex-start;align-self:stretch;padding-top:24px;gap:118px}.u8usb{width:12px;height:56px;border-radius:4px;background:#2a2a2a;box-shadow:inset 0 0 0 2px #444}
@@ -294,6 +299,7 @@ input,textarea,select{background:var(--card2);color:var(--ink);border-color:var(
 <div id="migMaq" hidden>
   <div class="chips" id="mtSel"><span>Material</span><button data-v="fe">Hierro <i class="inf" data-mi="fe">ⓘ</i></button><button data-v="inox">Inox <i class="inf" data-mi="inox">ⓘ</i></button></div>
   <div id="wireSel" hidden></div><div id="gasSel" hidden></div><div id="outMig" hidden></div><b id="migTitle" hidden></b><i id="tagMig" hidden></i>
+  <div id="trab"></div>
   <div class="machine u82" id="u82" aria-live="polite"></div>
   <div class="card" style="margin-top:14px">
     <h2 id="migPrepT">Antes de soldar con HILO</h2>
@@ -1089,7 +1095,7 @@ const RMEM={R1:{n:'CHAPA 3MM PLANO',d:{...RBASE,volt:18.0,vel:4.3,amp:120},w:'Hi
 let u8={s:'medida',i:0,f2:false,list:null,store:null,copy:null,edit:null,ask:null,flash:'',ft:0};
 const hm=()=>{const m=mt==='inox'?'inox':'fe';if(!HV.mem)HV.mem={};if(!HV.mem[m]){HV.mem[m]={};const c=hv();if(m==='fe'||c.vel!=null){if(!c.pos)c.pos=1;HV.mem[m][1]={n:(c.prog||'MIS VALORES').toUpperCase(),d:JSON.parse(JSON.stringify(c))}}}return HV.mem[m]};
 const cur=()=>{if(u8.edit!=null){const e=hm()[u8.edit];if(e)return e.d;u8.edit=null}return hv()};
-function u8Flash(t){u8.flash=t;u8.ft=Date.now();renderU82();setTimeout(()=>{if(Date.now()-u8.ft>=2900){u8.flash='';try{renderU82()}catch(x){}}},3000)}
+function u8Flash(t){u8.flash=t;u8.ft=Date.now();renderU82()}
 const optsOf=k=>{const o=HOPT[k];return Array.isArray(o)?o:o[mt==='inox'?'inox':'fe']};
 function u8Lines(v){const M=mt==='inox'?'inox':'fe',P=v.arco==='Pulsado';
  if(u8.list)return u8.list.o.map(x=>({opt:x}));
@@ -1097,7 +1103,7 @@ function u8Lines(v){const M=mt==='inox'?'inox':'fe',P=v.arco==='Pulsado';
  if(u8.s==='menu')return [{k:'proc',val:'MIG/MAG'},{k:'arco'},{k:'hilo'},{k:'gas'},{k:'diam'},{k:'gat'},{k:'conf',go:'conf'},{k:'herr',go:'herr'}];
  if(u8.s==='ajuste'){const L=[{k:'volt'},{k:'vel'}];if(!P)L.push({k:'ind'});L.push({k:'sin'});if(P)L.push({k:'ip'},{k:'tp'},{k:'fp'},{k:'ib'});
   L.push({k:'pre'},{k:'creep'},{k:'hot'});if(v.hot==='ON')L.push({k:'hott'},{k:'hotv'},{k:'hotu'});L.push({k:'soft'},{k:'crater'});if(v.crater==='ON')L.push({k:'cratt'},{k:'cratv'});if(v.crater==='ON'&&!P)L.push({k:'cratu'});L.push({k:'burn'},{k:'post'},{k:'spot'});return L}
- if(u8.s==='memoria'){const mem=hm(),L=[];const mx=Math.max(10,...Object.keys(mem).map(Number).filter(n=>n));for(let n=1;n<=mx;n++)L.push({mem:n});if(M==='fe')L.push({mem:'R1'},{mem:'R2'},{mem:'R3'});return L}
+ if(u8.s==='memoria'){const mem=hm(),L=[];const mx=Math.max(10,...Object.keys(mem).map(Number).filter(n=>n));for(let n=1;n<=mx;n++)L.push({mem:n});return L}
  if(u8.s==='conf')return ['Idioma','Bloqueo con código','Mandos a distancia','Valores por defecto MIG/MAG','Valores por defecto MMA','Habilitar remoto del panel','Supervisión del alimentador','Guardado automático','Cambio de datos con el gatillo','Varios alimentadores','Funciones de calidad','Mantenimiento','Unidad de longitud','Frecuencia de medida','Clave de registro'].map(t=>({t,k:'conf'}));
  if(u8.s==='herr')return ['Registro de errores','Exportar / importar','Gestor de archivos','Límites de ajuste','Límites de medida','Estadísticas de producción','Funciones de calidad','Datos sinérgicos de usuario','Calendario','Cuentas de usuario','Información de la unidad'].map(t=>({t,k:'herr'}));
  return []}
@@ -1114,7 +1120,7 @@ function renderU82(){const v=cur(),M=mt==='inox'?'inox':'fe';{const had=!!(HV.me
   return `<div class="u8l${on}" data-u8i="${j}"><span class="u8k">${HL[it.k]}${it.go?' ▸':''}</span><span class="u8v">${it.val||(it.go?'':fmtV(it.k,v))}</span></div>`};
  let scr='',soft=[];
  const big=()=>`<div class="u8top"><span>${esc(v.prog||'—')}</span><span>${v.pos||''}</span></div>
-   <div class="u8big"${u8.flash?' style="display:none"':''}><div class="u8bl${u8.i===0?' on':''}" data-u8i="0"><i>#</i><b>${v.volt!=null?f1(v.volt):'—'}</b> Volt${corrS(v)?` <small>${corrS(v)}</small>`:''}</div><div><b>${v.amp!=null?v.amp:0}</b> Amp <small>${v.amp!=null?'≈ al soldar':''}</small></div><div class="u8bl${u8.i===1?' on':''}" data-u8i="1"><i>✱</i><b>${hf(v.vel)}</b>m/min</div></div>`;
+   <div class="u8big"><div class="u8bl${u8.i===0?' on':''}" data-u8i="0"><i>#</i><b>${v.volt!=null?f1(v.volt):'—'}</b> Volt${corrS(v)?` <small>${corrS(v)}</small>`:''}</div><div><b>${v.amp!=null?v.amp:0}</b> Amp <small>${v.amp!=null?'≈ al soldar':''}</small></div><div class="u8bl${u8.i===1?' on':''}" data-u8i="1"><i>✱</i><b>${hf(v.vel)}</b>m/min</div></div>`;
  if(u8.s==='medida'){scr=big();soft=u8.f2?['','','','','1 2']:['PURGA<br>GAS','ALIM.<br>HILO',gatL,'REMOTO','1 2']}
  else if(u8.s==='rapido'){scr=`<div class="u8h">MODO RÁPIDO</div>`+big();soft=u8.f2?['','','','','1 2']:['DATOS<br>SOLD. 1','DATOS<br>SOLD. 2','DATOS<br>SOLD. 3','DATOS<br>SOLD. 4','1 2']}
  else{const T={menu:'MIG/MAG (HILO) '+String(v.arco||'').toUpperCase(),ajuste:u8.edit!=null?`EDITAR MEMORIA ${u8.edit}`:'AJUSTE DATOS SOLDADURA',memoria:'MEMORIA DATOS SOLDADURA',conf:'CONFIGURACIÓN',herr:'HERRAMIENTAS'}[u8.s];
@@ -1123,7 +1129,6 @@ function renderU82(){const v=cur(),M=mt==='inox'?'inox':'fe';{const had=!!(HV.me
  if(u8.store){scr+=`<div class="u8ask">GUARDAR LOS DATOS ACTUALES<br>en la posición <b>${u8.store.p}</b> ${hm()[u8.store.p]?'(ocupada: '+esc(hm()[u8.store.p].n)+')':'(libre)'}<br><small>Gira una rueda para cambiar la posición y pulsa GUARDAR.</small></div>`;soft=['GUARDAR','','','','SALIR']}
  if(u8.copy){const s0=RMEM[u8.copy.from]||hm()[u8.copy.from];scr+=`<div class="u8ask">COPIAR ${esc(s0.n)}<br>a la posición <b>${u8.copy.p}</b> ${hm()[u8.copy.p]?'(ocupada)':'(libre)'}<br><small>Gira una rueda para elegir la posición y pulsa SÍ.</small></div>`;soft=['SÍ','','','','SALIR']}
  if(u8.ask){scr+=`<div class="u8ask">${u8.ask.q}</div>`;soft=['SÍ','','','','NO']}
- if(u8.flash)scr+=`<div class="u8ask">${u8.flash}</div>`;
  // explicación de la línea marcada
  let info='';const k=u8.list?u8.list.k:sel.k;
  if(sel.mem!=null){const r=RMEM[sel.mem],e=r||hm()[sel.mem];info=r?`<b>${sel.mem} · ${esc(r.n)}</b> (referencia, no se puede sobrescribir)<br>${r.w}`:e?`<b>Memoria ${sel.mem} · ${esc(e.n)}</b><br>${['arco','hilo','gas','diam','volt','vel'].map(x=>`${HL[x]}: ${fmtV(x,e.d)}`).join(' · ')}`:`<b>Memoria ${sel.mem}</b>: vacía. Con GUARDAR metes aquí los datos actuales.`}
@@ -1138,19 +1143,16 @@ function renderU82(){const v=cur(),M=mt==='inox'?'inox':'fe';{const had=!!(HV.me
    <div class="u8me"><button data-u8hw="menu" aria-label="MENU"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#fff" stroke-width="1.8"><rect x="3" y="9" width="13" height="10" rx="1.5"/><path d="M6 9V6.5A1.5 1.5 0 0 1 7.5 5H19.5A1.5 1.5 0 0 1 21 6.5V13.5A1.5 1.5 0 0 1 19.5 15H16"/></svg></button><button data-u8hw="enter" aria-label="ENTER"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M19 5v7H6"/><path d="M10 8l-4 4 4 4"/></svg></button></div>
    <div class="u8foot"><span>ESAB</span></div></div>
    <div class="u8side r"><span class="u8mk">#</span><div class="u8k1"><button data-u8hw="v+" aria-label="Subir tensión o valor">+</button><button data-u8hw="v-" aria-label="Bajar tensión o valor">−</button></div><span class="u8mk">✱</span><div class="u8k1"><button data-u8hw="w+" aria-label="Subir velocidad de hilo">+</button><button data-u8hw="w-" aria-label="Bajar velocidad de hilo">−</button></div></div></div>
-   <div class="u8info">${info||'Toca una línea de la pantalla para ver qué es.'}${ed}</div>
-   <p class="note">Funciona como la máquina: la tecla de las ventanitas (MENU) te lleva siempre al menú principal; S1–S5 hacen lo que pone encima en la pantalla y «1 2» enseña la segunda fila de botones. La rueda de la izquierda mueve la línea marcada; ↵ (ENTER) entra en una línea o abre su lista de opciones (eliges con la rueda y ↵ otra vez). Las ruedas de la derecha cambian valores: # la tensión y ✱ la velocidad de hilo. Tocar dos veces una línea es como darle a ↵. Tus valores: MEMORIA → marca la memoria → «1 2» → EDITAR. Lo que cambias se guarda solo y se sincroniza entre Mac y móvil. Los nombres que no salen en tus fotos están traducidos del manual en inglés; «—» es un dato que todavía no tengo.</p>
-   <div id="hCalc" class="rbox"${M==='fe'?'':' hidden'}><div class="rhead"><b>Calcular por espesor y posición</b><span>Hierro · hilo 1,0 mm</span></div>
-   <label class="mut">Espesor (mm) <input id="hcMm" type="text" inputmode="decimal" value="${esc(String(hc.mm).replace('.',','))}" style="width:90px;margin-left:6px"></label>
-   <div class="chips" id="hcPos" style="margin:8px 0">${Object.entries(HPOS).map(([k,x])=>`<button data-p="${k}" aria-pressed="${hc.pos===k}">${x.n}</button>`).join('')}</div><div id="hcOut"></div></div>
+   <div class="u8info">${u8GuideHTML()}${u8.flash?`<div class="u8msg">${u8.flash}</div>`:''}${info||'Mueve la rueda LÍNEA para marcar una línea; aquí verás qué es.'}${ed}</div>
+   <p class="note">Funciona como la máquina: la tecla de las ventanitas (MENU) te lleva siempre al menú principal; S1–S5 hacen lo que pone encima en la pantalla y «1 2» enseña la segunda fila de botones. La rueda de la izquierda mueve la línea marcada; ↵ (ENTER) entra en una línea o abre su lista de opciones (eliges con la rueda y ↵ otra vez). Las ruedas de la derecha cambian valores: # la tensión y ✱ la velocidad de hilo. Tus valores: MEMORIA → marca la memoria → «1 2» → EDITAR. Lo que cambias se guarda solo y se sincroniza entre Mac y móvil. Los nombres que no salen en tus fotos están traducidos del manual en inglés; «—» es un dato que todavía no tengo.</p>
    <div class="rbox" id="hRec"><div class="rhead"><b>Recomendación · ${M==='inox'?'Inox':'Hierro'}</b><span>Hilo ${v.diam?hf(v.diam):'1,0'} mm</span></div>
    <table class="rtab"><tr><th>Parámetro</th><th>Recomendado</th><th>Datos actuales</th><th></th></tr>${rows.map(k=>{const x=R[k];const val=k==='caudal'?(v.caudal!=null?hf(v.caudal)+' l/min':'—'):k==='stick'?(v.stick!=null?hf(v.stick)+' mm':'—'):hf(v[k]);
     const ed=hEdit===k?`<span class="u8ed">${HNUM[k]?`<button data-hstep="${k}" data-d="-1">−</button><b>${hf(v[k])}</b><button data-hstep="${k}" data-d="1">+</button>`:(Array.isArray(HOPT[k])?HOPT[k]:HOPT[k][M]).map(o=>`<button class="u8o${String(v[k])===String(o)?' on':''}" data-hset="${k}" data-v="${o}">${hf(o)}</button>`).join('')}</span><button class="pen ok2" data-hedit="">✓</button>`:`${val}<button class="pen" data-hedit="${k}" aria-label="Editar">✎</button>`;
     return `<tr><td>${HL[k]}<button class="whyb" data-hwhy="${k}">¿Por qué? ▾</button></td><td><b>${x.t}</b></td><td>${ed}</td><td>${st(k)}</td></tr><tr class="whyr" data-hwhyr="${k}" hidden><td colspan="4">${x.w}</td></tr>`}).join('')}</table>
    ${M==='fe'?U82_C3(v):''}
-   <p class="mut" style="margin:8px 0 0">Con sinergia, la máquina pone la tensión según la velocidad de hilo; ajusta con probetas. Las memorias R1, R2 y R3 tienen estos valores de 3 mm (plano, vertical arriba y vertical abajo): en MEMORIA las marcas y RECUPERAR.</p>
+   <p class="mut" style="margin:8px 0 0">Con sinergia, la máquina pone la tensión según la velocidad de hilo; ajusta con probetas.</p>
    ${U82_SRC}</div>`);
- u8Scroll();hCalcOut();
+ u8Scroll();u8Guide();try{const ae=document.activeElement;if(!(ae&&$('trab').contains(ae)&&ae.matches('input,select')))trRender()}catch(x){}
 }
 function u8Put(html){const root=$('u82');if(!root.querySelector('.u8dev')){root.innerHTML=html;return}
  const tmp=document.createElement('div');tmp.innerHTML=html;const ls=root.querySelector('.u8list'),st=ls?ls.scrollTop:0;
@@ -1159,8 +1161,7 @@ function u8Put(html){const root=$('u82');if(!root.querySelector('.u8dev')){root.
  const sameShape=x=>[...x.querySelectorAll('[data-u8i],.u8h,.u8top,.u8ask,.u8soft button')].map(e=>e.className+'|'+(e.matches('.u8h,.u8soft button')?e.innerHTML:'')).join();
  if(a&&b&&a.innerHTML!==b.innerHTML){const ea=a.querySelectorAll('*'),eb=b.querySelectorAll('*');
   if(sameShape(a)===sameShape(b)&&ea.length===eb.length){ea.forEach((n,i)=>{const m=eb[i];if(n.className!==m.className)n.className=m.className;if(!n.children.length&&n.textContent!==m.textContent)n.textContent=m.textContent})}else a.innerHTML=b.innerHTML}
- {const hc0=root.querySelector('#hCalc'),hc1=tmp.querySelector('#hCalc');if(hc0&&hc1)hc0.hidden=hc1.hidden}
- for(const s of ['.u8sk','.u8info','#hRec']){const x=root.querySelector(s),y=tmp.querySelector(s);if(x&&y&&x.innerHTML!==y.innerHTML){if(s==='#hRec'){const open=[...x.querySelectorAll('.whyr:not([hidden])')].map(r=>r.dataset.hwhyr);x.innerHTML=y.innerHTML;open.forEach(k=>{const r=x.querySelector(`[data-hwhyr="${k}"]`),bt=x.querySelector(`[data-hwhy="${k}"]`);if(r)r.hidden=false;if(bt)bt.textContent='¿Por qué? ▴'})}else x.innerHTML=y.innerHTML}}
+  for(const s of ['.u8sk','.u8info','#hRec']){const x=root.querySelector(s),y=tmp.querySelector(s);if(x&&y&&x.innerHTML!==y.innerHTML){if(s==='#hRec'){const open=[...x.querySelectorAll('.whyr:not([hidden])')].map(r=>r.dataset.hwhyr);x.innerHTML=y.innerHTML;open.forEach(k=>{const r=x.querySelector(`[data-hwhyr="${k}"]`),bt=x.querySelector(`[data-hwhy="${k}"]`);if(r)r.hidden=false;if(bt)bt.textContent='¿Por qué? ▴'})}else x.innerHTML=y.innerHTML}}
  const nl=root.querySelector('.u8list');if(nl)nl.scrollTop=st}
 function u8Scroll(){const el=document.querySelector('#u82 .u8list .u8l.on'),ls=el&&el.parentElement;if(!el)return;const t=el.offsetTop-ls.offsetTop;if(t<ls.scrollTop)ls.scrollTop=t;else if(t+el.offsetHeight>ls.scrollTop+ls.clientHeight)ls.scrollTop=t+el.offsetHeight-ls.clientHeight}
 function u8Step(k,d){const v=cur();if(k==='volt'&&v.volt!=null){const P=v.arco==='Pulsado',mn=P?10:8,mx=P?50:60;const nv=Math.min(mx,Math.max(mn,+v.volt+d*0.25));const dd=nv-(+v.volt);v.volt=Math.round(nv*100)/100;if(v.sin!=='OFF')v.corr=Math.round(((+v.corr||0)+dd)*100)/100;hSave();return renderU82()}
@@ -1175,7 +1176,7 @@ function u8Soft(j){const v=cur(),L=u8Lines(v),sel=L[u8.i]||{};
  if(u8.list){if(j===4){u8.list=null;u8.i=u8.list0||0;renderU82()}return}
  if(u8.store){const p=u8.store.p,mem=hm();
   if(j===4){u8.store=null;return renderU82()}
-  if(j===0){const save=()=>{const src=hv();const nm=(mem[p]&&mem[p].n)||src.prog||('MEMORIA '+p);mem[p]={n:nm,d:JSON.parse(JSON.stringify({...src,prog:nm,pos:p}))};src.prog=nm;src.pos=p;u8.store=null;hSave();u8.i=p-1;u8Flash('Guardado en la posición '+p+'. El nombre se cambia con «1 2» → EDITAR → EDITAR NOMBRE.')};
+  if(j===0){const save=()=>{const src=hv();const nm=(mem[p]&&mem[p].n)||src.prog||('MEMORIA '+p);mem[p]={n:nm,d:JSON.parse(JSON.stringify({...src,prog:nm,pos:p}))};src.prog=nm;src.pos=p;u8.store=null;u8.lastStore={p,t:Date.now()};hSave();u8.i=p-1;u8Flash('Guardado en la posición '+p+'. El nombre se cambia con «1 2» → EDITAR → EDITAR NOMBRE.')};
    if(mem[p]){u8.ask={q:`La posición ${p} ya tiene datos. ¿Sobrescribir?`,yes:save};renderU82()}else save()}return}
  if(u8.copy){const {from,p}=u8.copy,mem=hm();
   if(j===4){u8.copy=null;return renderU82()}
@@ -1220,7 +1221,7 @@ function u8Knob(d,which){const v=cur(),L=u8Lines(v),sel=L[u8.i]||{};
 $('u82').addEventListener('input',e=>{if(e.target.id==='hcMm'){hc.mm=e.target.value;try{localStorage.setItem('wbCalc',JSON.stringify(hc))}catch(x){}hCalcOut()}});
 $('u82').addEventListener('click',e=>{const v=cur();
   const hp=e.target.closest('#hcPos [data-p]');if(hp){hc.pos=hp.dataset.p;try{localStorage.setItem('wbCalc',JSON.stringify(hc))}catch(x){}hCalcOut();return}
-  if(e.target.closest('[data-u8sk],[data-u8hw],[data-u8i]'))u8.flash='';
+  if(e.target.closest('[data-u8sk],[data-u8hw]'))u8.flash='';
   const sk=e.target.closest('[data-u8sk]');if(sk){u8Soft(+sk.dataset.u8sk);return}
   const hw=e.target.closest('[data-u8hw]');if(hw){const a=hw.dataset.u8hw,L=u8Lines(v);
     if(a==='menu'){u8.ask=null;u8.list=null;u8.store=null;u8.copy=null;u8.edit=null;u8.f2=false;u8.s='menu';u8.i=0;return renderU82()}
@@ -1228,7 +1229,6 @@ $('u82').addEventListener('click',e=>{const v=cur();
     if(a==='up'||a==='dn'){if(u8.store||u8.copy)return u8Knob(a==='dn'?1:-1);u8.i=a==='up'?Math.max(0,u8.i-1):Math.min(L.length-1,u8.i+1);return renderU82()}
     if(a==='enter')return u8Enter();
     return u8Knob(a.endsWith('+')?1:-1,a[0])}
-  const li=e.target.closest('[data-u8i]');if(li){const j=+li.dataset.u8i;if(u8.i===j)return u8Enter();u8.i=j;renderU82();return}
   const d=e.target.closest('[data-u8d]');if(d){const sel=u8Lines(v)[u8.i];if(sel)u8Step(sel.k,+d.dataset.u8d);return}
   const c=e.target.closest('[data-u8c]');if(c){u8Step('corr',+c.dataset.u8c);return}
   const o=e.target.closest('[data-u8o]');if(o){const sel=u8Lines(v)[u8.i];if(sel){v[sel.k]=sel.k==='diam'?+o.dataset.u8o:o.dataset.u8o;if(sel.k==='spot'&&v.spot==='ON'&&v.gat==='4T'){v.spot='OFF';hSave();return u8Flash('Con gatillo 4T no se puede soldar por puntos (manual).')}hSave();renderU82()}return}
@@ -1236,6 +1236,132 @@ $('u82').addEventListener('click',e=>{const v=cur();
   const hs=e.target.closest('[data-hstep]');if(hs){e.stopPropagation();const k=hs.dataset.hstep,[mn,mx,st]=HNUM[k];const cur=v[k]!=null?v[k]:(k==='caudal'?11:k==='stick'?12:k==='corr'?0:mn);v[k]=Math.round(Math.min(mx,Math.max(mn,cur+(+hs.dataset.d)*st))*100)/100;hSave();renderU82();return}
   const ho=e.target.closest('[data-hset]');if(ho){e.stopPropagation();const k=ho.dataset.hset;v[k]=k==='diam'?+ho.dataset.v:ho.dataset.v;hSave();renderU82();return}
   const hy=e.target.closest('[data-hwhy]');if(hy){const tr=$('u82').querySelector(`[data-hwhyr="${hy.dataset.hwhy}"]`);if(tr){tr.hidden=!tr.hidden;hy.textContent=tr.hidden?'¿Por qué? ▾':'¿Por qué? ▴'}return}});
+
+
+// ===== Trabajos: lo que vas a hacer → parámetros → guía en el panel → lo medido → guardado =====
+const UNION={tope:'A tope',t:'En T',esq:'En esquina'};
+let TR={};try{TR=JSON.parse(localStorage.getItem('wbTrab')||'{}')||{}}catch(x){TR={}}
+let tu={mode:'list',q:'',d:null,arm:null,armT:0};// d = trabajo abierto
+let G=null;// guía activa {steps,i,t0,job,fin}
+const trSaveLocal=()=>{try{localStorage.setItem('wbTrab',JSON.stringify(TR))}catch(x){}};
+function trPut(job){TR[job.id]=job;trSaveLocal();if(db){const p=db.doc('ajustes/trabajos');const fn=d=>{d=d&&typeof d==='object'?d:{};d.items=d.items||{};d.items[job.id]=job;return d};(p.apply?p.apply(fn):p.set(fn({items:TR}))).catch(()=>{})}}
+function trDel(id){delete TR[id];trSaveLocal();if(db){const p=db.doc('ajustes/trabajos');const fn=d=>{d=d&&typeof d==='object'?d:{};d.items=d.items||{};delete d.items[id];return d};(p.apply?p.apply(fn):p.set(fn({items:TR}))).catch(()=>{})}}
+function trProg(j){// parámetros programados para el trabajo
+ const fe=j.mt==='fe',P=HPOS[j.pos]||HPOS.plano,mm=+String(j.mm).replace(',','.');
+ const o={arco:fe?'Corto':'Pulsado',hilo:j.hilo,gas:j.gas,diam:j.diam,corr:0,crater:'ON',hot:'OFF'};
+ if(fe&&mm>0){const b=mm/0.0254;o.amp=[Math.round(b*P.f[0]),Math.round(b*P.f[1])];o.vel=Math.round(((o.amp[0]+o.amp[1])/2)*1.3*0.0254*10)/10}
+ return o}
+const trAmpS=a=>!a?'—':a[0]===a[1]?`≈ ${a[0]} A`:`≈ ${a[0]}–${a[1]} A`;
+function trProgHTML(j,o){const fe=j.mt==='fe';const P=HPOS[j.pos]||HPOS.plano;
+ const row=(a,b,c)=>`<tr><td>${a}</td><td><b>${b}</b></td><td class="mut">${c||''}</td></tr>`;
+ return `<table class="rtab"><tr><th>En la máquina</th><th>Poner</th><th>De dónde sale</th></tr>
+  ${row('Menú · Tipo de arco',o.arco,fe?'Arco corto: vale para todas las posiciones (Miller).':'Pulsado en inox (recomendación de la app, ver tabla).')}
+  ${row('Menú · Tipo de hilo',esc(o.hilo||'—'),'El tuyo')}${row('Menú · Gas',esc(o.gas||'—'),'El tuyo')}${row('Menú · Diámetro',o.diam?f1(o.diam)+' mm':'—','El tuyo')}
+  ${row('Amperaje objetivo',trAmpS(o.amp),fe?'1 A por milésima de pulgada (Miller, Airgas, The Fabricator, Hobart, Yeswelder). '+P.n+': '+P.w:'Para inox no he encontrado una regla contrastada.')}
+  ${row('Velocidad de hilo (✱) para empezar',o.vel!=null?f1(o.vel)+' m/min':'—',o.vel!=null?'<b>Calculado</b> con la regla de Miller (1,3 pulgadas por amperio para 1,0 mm). Ajusta hasta el amperaje objetivo.':'Sin regla: empieza con tus valores y mide.')}
+  ${row('Corrección de tensión (#)','0,0','Con sinergia la tensión la pone la máquina; empieza en 0 y corrige con probetas.')}
+  ${row('Ajuste · Relleno de cráter',o.crater,'Evita poros y grietas al final (ESAB, Kemppi).')}${row('Ajuste · Arranque en caliente',o.hot,'En hierro e inox solo si el inicio queda frío (Kemppi, ESAB).')}
+ </table>`}
+// ---- guía sobre el panel ----
+function gSteps(j,o,fromMem){const S=[];const v0=()=>cur();
+ const key=s=>s;const menuSel=()=>{const L=u8Lines(cur());return L[u8.i]||{}};
+ const wheelTo=(test)=>()=>{const L=u8Lines(cur());const ti=L.findIndex(test);return ti<0?'[data-u8hw="dn"]':ti>u8.i?'[data-u8hw="dn"]':'[data-u8hw="up"]'};
+ if(fromMem){const p=fromMem;
+  S.push({t:'Pulsa MENU (la tecla de las dos ventanitas).',k:()=>'[data-u8hw="menu"]',done:()=>u8.s==='menu'});
+  S.push({t:'Pulsa S3 (MEMORIA).',k:()=>'.u8sk [data-u8sk="2"]',done:()=>u8.s==='memoria'});
+  S.push({t:`Con la rueda LÍNEA ve a la posición ${p}.`,k:wheelTo(x=>x.mem==p),done:()=>u8.s==='memoria'&&menuSel().mem==p});
+  S.push({t:'Pulsa S2 (RECUPERAR).',k:()=>'.u8sk [data-u8sk="1"]',done:()=>!!u8.ask||cur().pos==p&&u8.s==='medida'});
+  S.push({t:'Pulsa S1 (SÍ).',k:()=>'.u8sk [data-u8sk="0"]',done:()=>!u8.ask&&cur().pos==p&&u8.s==='medida'});
+  return S}
+ const mf=['arco','hilo','gas','diam'].filter(k=>o[k]!=null&&String(v0()[k])!==String(o[k]));
+ S.push({t:'Pulsa MENU (la tecla de las dos ventanitas).',k:()=>'[data-u8hw="menu"]',done:()=>u8.s==='menu'&&!u8.list});
+ for(const k of mf){
+  S.push({t:`Con la rueda LÍNEA baja hasta «${HL[k]}».`,k:wheelTo(x=>x.k===k),done:()=>(u8.s==='menu'&&!u8.list&&menuSel().k===k)||(u8.list&&u8.list.k===k)||String(cur()[k])===String(o[k])});
+  S.push({t:'Pulsa ↵ (ENTER) para abrir la lista.',k:()=>'[data-u8hw="enter"]',done:()=>(u8.list&&u8.list.k===k)||String(cur()[k])===String(o[k])});
+  S.push({t:`Con la rueda LÍNEA elige «${esc(hf(o[k]))}» y pulsa ↵.`,k:()=>{if(!u8.list)return '[data-u8hw="enter"]';const ti=u8.list.o.findIndex(x=>String(x)===String(o[k]));return ti===u8.i?'[data-u8hw="enter"]':ti>u8.i?'[data-u8hw="dn"]':'[data-u8hw="up"]'},done:()=>!u8.list&&String(cur()[k])===String(o[k])})}
+ const needA=['crater','hot'].some(k=>String(v0()[k]||'OFF')!==o[k]);
+ if(needA){S.push({t:'Pulsa S1 (AJUSTE).',k:()=>'.u8sk [data-u8sk="0"]',done:()=>u8.s==='ajuste'});
+  if(String(v0().crater||'OFF')!==o.crater)S.push({t:`Pulsa S1 (RELLEN CRÁTER) para ponerlo en ${o.crater}.`,k:()=>'.u8sk [data-u8sk="0"]',done:()=>cur().crater===o.crater});
+  if(String(v0().hot||'OFF')!==o.hot)S.push({t:`Pulsa S2 (ARRAN CALIEN) para ponerlo en ${o.hot}.`,k:()=>'.u8sk [data-u8sk="1"]',done:()=>(cur().hot||'OFF')===o.hot});
+  S.push({t:'Pulsa S5 (SALIR).',k:()=>'.u8sk [data-u8sk="4"]',done:()=>u8.s==='menu'})}
+ S.push({t:'Pulsa S2 (MEDIDA).',k:()=>'.u8sk [data-u8sk="1"]',done:()=>u8.s==='medida'});
+ if(o.vel!=null)S.push({t:`Gira la rueda ✱ hasta ${f1(o.vel)} m/min.`,k:()=>cur().vel>o.vel?'[data-u8hw="w-"]':'[data-u8hw="w+"]',done:()=>Math.abs(cur().vel-o.vel)<0.05});
+ {const tc=+o.corr||0;const s=(tc>0?'+':tc<0?'−':'')+f1(Math.abs(tc));if(cur().sin!=='OFF')S.push({t:`Gira la rueda # hasta que entre paréntesis ponga (${s}).`,k:()=>(+cur().corr||0)>tc?'[data-u8hw="v-"]':'[data-u8hw="v+"]',done:()=>Math.abs((+cur().corr||0)-tc)<0.01})}
+ S.push({t:`Suelda una probeta y mira los amperios en la pantalla. Objetivo: <b>${trAmpS(o.amp)}</b>. Si te quedas corto sube el hilo (✱), si te pasas bájalo. Cuando el cordón esté bien, pulsa «Ya está» arriba, en el trabajo.`,k:()=>null,done:()=>G&&G.soldado});
+ S.push({t:'Guárdalo en una memoria: pulsa MENU.',k:()=>'[data-u8hw="menu"]',done:()=>u8.s==='menu'||u8.s==='memoria'||(u8.lastStore&&u8.lastStore.t>G.t0)});
+ S.push({t:'Pulsa S3 (MEMORIA).',k:()=>'.u8sk [data-u8sk="2"]',done:()=>u8.s==='memoria'||(u8.lastStore&&u8.lastStore.t>G.t0)});
+ const saved=()=>u8.lastStore&&u8.lastStore.t>G.t0;
+ S.push({t:'Pulsa S1 (GUARDAR).',k:()=>'.u8sk [data-u8sk="0"]',done:()=>!!u8.store||saved()});
+ S.push({t:'Gira una rueda hasta una posición <b>libre</b>, para no borrar otra memoria tuya.',k:()=>u8.ask?'.u8sk [data-u8sk="4"]':'[data-u8hw="w+"]',done:()=>saved()||(u8.store&&!hm()[u8.store.p]&&!u8.ask)});
+ S.push({t:'Pulsa S1 (GUARDAR).',k:()=>u8.ask?'.u8sk [data-u8sk="4"]':'.u8sk [data-u8sk="0"]',done:saved});
+ return S}
+function gStart(job,fromMem){G={job,steps:gSteps(job,fromMem?null:trProg(job),fromMem),i:0,t0:Date.now(),soldado:false,fromMem};renderU82();trRender();setTimeout(()=>{const el=$('u82');if(el)el.scrollIntoView({behavior:'smooth',block:'start'})},50)}
+function u8Guide(){document.querySelectorAll('#u82 .u8hint').forEach(e=>e.classList.remove('u8hint'));if(!G)return;
+ while(G.i<G.steps.length&&G.steps[G.i].done())G.i++;
+ const box=document.querySelector('#u82 .u8guide');if(box)box.innerHTML=gInner();
+ if(G.i>=G.steps.length){if(!G.fin){G.fin=true;trRender()}return}
+ const sel=G.steps[G.i].k();if(sel){const el=document.querySelector('#u82 '+sel);if(el)el.classList.add('u8hint')}}
+function gInner(){if(!G)return '';const n=G.steps.length,i=Math.min(G.i,n);
+ if(i>=n)return `<b>✓ Hecho.</b> ${G.fromMem?'Ya tienes el trabajo cargado en la máquina.':'Apunta arriba, en el trabajo, lo que te ha dado y guárdalo.'} <button class="btn" data-gx="1" style="margin-left:6px">Cerrar guía</button>`;
+ return `<b>Paso ${i+1} de ${n}:</b> ${G.steps[i].t} <button class="btn" data-gx="1" style="margin-left:6px">Salir de la guía</button>`}
+const u8GuideHTML=()=>G?`<div class="u8guide">${gInner()}</div>`:'';
+// ---- pantalla de trabajos ----
+function trNew(){const v=hv();const fe=mt!=='inox';
+ return {id:'t'+Date.now().toString(36),ts:Date.now(),nombre:'',mt:fe?'fe':'inox',mm:hc.mm||3,pos:hc.pos||'plano',union:'tope',hilo:v.hilo,gas:v.gas,diam:v.diam||1,med:{}}}
+function trRender(){const el=$('trab');if(!el)return;const fe=mt!=='inox';
+ if(tu.mode==='new'||tu.mode==='run'){const j=tu.d;const o=trProg(j);
+  const chips=(id,obj,val)=>`<div class="chips" data-tf="${id}">${Object.entries(obj).map(([k,x])=>`<button data-tv="${k}" aria-pressed="${String(val)===k}">${typeof x==='string'?x:x.n}</button>`).join('')}</div>`;
+  const opt=(k)=>`<select data-tsel="${k}">${optsOf(k).map(x=>`<option${String(x)===String(j[k])?' selected':''}>${esc(String(x))}</option>`).join('')}</select>`;
+  el.innerHTML=`<div class="rbox"><div class="rhead"><b>${tu.mode==='run'?'Trabajo en curso':'Nuevo trabajo'} · ${j.mt==='fe'?'Hierro':'Inox'}</b><button class="btn" data-tback="1">Cancelar</button></div>
+   <label class="tl">Pieza / nombre<input data-ti="nombre" value="${esc(j.nombre||'')}" placeholder="Ej.: soporte escape"></label>
+   <label class="tl">Espesor (mm)<input data-ti="mm" inputmode="decimal" value="${esc(String(j.mm).replace('.',','))}" style="width:90px"></label>
+   <div class="tl">Posición</div>${chips('pos',HPOS,j.pos)}
+   <div class="tl">Unión</div>${chips('union',UNION,j.union)}
+   <div class="tl">Hilo ${opt('hilo')} Gas ${opt('gas')} Ø ${opt('diam')}</div>
+   <div class="rhead" style="margin-top:10px"><b>Parámetros para la máquina</b></div><div id="tProg">${trProgHTML(j,o)}</div>
+   <p class="mut">La unión no cambia los números: las fuentes dan el amperaje por espesor. Queda apuntada en el trabajo.</p>
+   ${tu.mode==='new'?`<button class="btn y" data-tgo="1">Ponerlo en la máquina (guía paso a paso)</button>`:`
+   <div class="rhead" style="margin-top:10px"><b>Lo que te ha dado de verdad</b></div>
+   ${G&&!G.soldado?`<button class="btn" data-tsold="1">Ya está: el cordón queda bien</button>`:''}
+   <label class="tl">Amperios medidos<input data-tm="amp" inputmode="decimal" value="${esc(j.med.amp||'')}" style="width:90px"></label>
+   <label class="tl">Tensión medida (V)<input data-tm="volt" inputmode="decimal" value="${esc(j.med.volt||'')}" style="width:90px"></label>
+   <label class="tl">Nota<input data-tm="nota" value="${esc(j.med.nota||'')}" placeholder="Ej.: buena penetración"></label>
+   <p class="mut">La velocidad de hilo, la corrección y la memoria se guardan solas de lo que tengas en el panel: ahora ${f1(cur().vel)} m/min, corrección ${f1(+cur().corr||0)}${u8.lastStore&&G&&u8.lastStore.t>G.t0?', memoria '+u8.lastStore.p:cur().pos?', memoria '+cur().pos:''}.</p>
+   <button class="btn y" data-tsave="1">Guardar trabajo</button>`}</div>`;return}
+ if(tu.mode==='view'){const j=TR[tu.d];if(!j){tu.mode='list';return trRender()}const m=j.med||{},f=j.fin||{};
+  el.innerHTML=`<div class="rbox"><div class="rhead"><b>${esc(j.nombre||'Sin nombre')}</b><button class="btn" data-tback="1">Volver</button></div>
+   <p>${j.mt==='fe'?'Hierro':'Inox'} · ${esc(String(j.mm).replace('.',','))} mm · ${(HPOS[j.pos]||{}).n||''} · ${UNION[j.union]||''} · ${new Date(j.ts).toLocaleDateString('es-ES')}</p>
+   <table class="rtab"><tr><th colspan="2">Lo que te funcionó</th></tr>
+    <tr><td>Amperios medidos</td><td><b>${esc(m.amp||'—')}</b></td></tr><tr><td>Tensión medida</td><td><b>${esc(m.volt||'—')}</b></td></tr>
+    <tr><td>Velocidad de hilo</td><td><b>${f.vel!=null?f1(f.vel)+' m/min':'—'}</b></td></tr><tr><td>Corrección</td><td><b>${f.corr!=null?f1(f.corr):'—'}</b></td></tr>
+    <tr><td>Arco · hilo · gas</td><td>${esc([f.arco,f.hilo,f.gas,f.diam?f1(f.diam)+' mm':''].filter(Boolean).join(' · '))}</td></tr>
+    <tr><td>Cráter · arranque caliente</td><td>${esc((f.crater||'—')+' · '+(f.hot||'—'))}</td></tr>
+    <tr><td>Memoria de la máquina</td><td><b>${f.mem||'—'}</b></td></tr><tr><td>Nota</td><td>${esc(m.nota||'—')}</td></tr></table>
+   ${f.mem?`<button class="btn y" data-tmem="${f.mem}">Cargarlo desde la memoria ${f.mem} (guía)</button>`:''}
+   <button class="btn" data-trep="1">Programarlo otra vez (guía)</button>
+   <button class="btn" data-tdel="${j.id}">${tu.arm===j.id&&Date.now()-tu.armT<3000?'Toca otra vez para borrar':'Borrar'}</button></div>`;return}
+ const q=tu.q.trim().toLowerCase();const L=Object.values(TR).filter(j=>j.mt===(fe?'fe':'inox')).filter(j=>!q||[j.nombre,String(j.mm),(HPOS[j.pos]||{}).n,UNION[j.union],j.med&&j.med.nota].join(' ').toLowerCase().includes(q)).sort((a,b)=>b.ts-a.ts);
+ el.innerHTML=`<div class="rbox"><div class="rhead"><b>Mis trabajos · ${fe?'Hierro':'Inox'}</b><button class="btn y" data-tnew="1">+ Nuevo trabajo</button></div>
+  <input id="tQ" placeholder="Buscar por pieza, espesor, posición…" value="${esc(tu.q)}" style="width:100%;margin:6px 0">
+  ${L.length?L.map(j=>`<button class="tcard" data-topen="${j.id}"><b>${esc(j.nombre||'Sin nombre')}</b><span>${esc(String(j.mm).replace('.',','))} mm · ${(HPOS[j.pos]||{}).n||''} · ${UNION[j.union]||''}</span><span>${j.med&&j.med.amp?esc(j.med.amp)+' A · ':''}${j.fin&&j.fin.vel!=null?f1(j.fin.vel)+' m/min':''}${j.fin&&j.fin.mem?' · memoria '+j.fin.mem:''}</span></button>`).join(''):'<p class="mut">Todavía no hay trabajos guardados.</p>'}</div>`}
+$('trab').addEventListener('input',e=>{const t=e.target;
+ if(t.id==='tQ'){tu.q=t.value;const pos=t.selectionStart;trRender();const n=$('tQ');n.focus();try{n.setSelectionRange(pos,pos)}catch(x){}return}
+ const j=tu.d;if(!j||typeof j!=='object')return;
+ if(t.dataset.ti){j[t.dataset.ti]=t.value;if(t.dataset.ti==='mm'){$('tProg').innerHTML=trProgHTML(j,trProg(j))}}
+ if(t.dataset.tm){j.med[t.dataset.tm]=t.value}});
+$('trab').addEventListener('change',e=>{const t=e.target,j=tu.d;if(t.dataset.tsel&&j){j[t.dataset.tsel]=t.dataset.tsel==='diam'?+t.value:t.value;$('tProg').innerHTML=trProgHTML(j,trProg(j))}});
+$('trab').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.tnew){tu.mode='new';tu.d=trNew();return trRender()}
+ if(b.dataset.tback){if(G){G=null;renderU82()}tu.mode='list';tu.d=null;return trRender()}
+ const tf=b.closest('[data-tf]');if(tf&&tu.d&&typeof tu.d==='object'){tu.d[tf.dataset.tf]=b.dataset.tv;if(tf.dataset.tf==='pos'){hc.pos=b.dataset.tv;try{localStorage.setItem('wbCalc',JSON.stringify(hc))}catch(x){}}return trRender()}
+ if(b.dataset.tgo){const j=tu.d;if(!(+String(j.mm).replace(',','.')>0)){alert('Pon el espesor en mm');return}tu.mode='run';gStart(j,null);return}
+ if(b.dataset.tsold){if(G){G.soldado=true;renderU82()}return trRender()}
+ if(b.dataset.tsave){const j=tu.d,c=cur();j.fin={arco:c.arco,hilo:c.hilo,gas:c.gas,diam:c.diam,vel:c.vel,corr:c.corr,crater:c.crater||'OFF',hot:c.hot||'OFF',gat:c.gat,mem:(u8.lastStore&&G&&u8.lastStore.t>G.t0)?u8.lastStore.p:(c.pos||null)};j.ts=Date.now();if(j.fin.mem&&u8.lastStore&&G&&u8.lastStore.p===j.fin.mem&&u8.lastStore.t>G.t0&&j.nombre){const e=hm()[j.fin.mem];if(e){e.n=j.nombre.toUpperCase().slice(0,40);e.d.prog=e.n;const cc=hv();if(cc.pos==j.fin.mem)cc.prog=e.n;hSave()}}trPut(j);G=null;renderU82();tu.mode='view';tu.d=j.id;toastMsg('Trabajo guardado');return trRender()}
+ if(b.dataset.topen){tu.mode='view';tu.d=b.dataset.topen;return trRender()}
+ if(b.dataset.tmem){const j=TR[tu.d];gStart(j,+b.dataset.tmem);return}
+ if(b.dataset.trep){const j=TR[tu.d];const f=j.fin||{};const jj={...j,hilo:f.hilo||j.hilo,gas:f.gas||j.gas,diam:f.diam||j.diam};G={job:jj,steps:null,i:0,t0:Date.now()};const o={...trProg(jj),arco:f.arco||trProg(jj).arco,vel:f.vel,corr:f.corr,crater:f.crater||'ON',hot:f.hot||'OFF'};G.steps=gSteps(jj,o,null).filter(s=>!/Suelda una probeta|Guárdalo en una memoria|MEMORIA\)\.|GUARDAR/.test(s.t));G.fromMem=true;renderU82();setTimeout(()=>$('u82').scrollIntoView({behavior:'smooth',block:'start'}),50);return}
+ if(b.dataset.tdel){const id=b.dataset.tdel;if(tu.arm===id&&Date.now()-tu.armT<3000){trDel(id);tu.mode='list';tu.arm=null;toastMsg('Trabajo borrado');return trRender()}tu.arm=id;tu.armT=Date.now();trRender();setTimeout(()=>{if(tu.arm===id){tu.arm=null;trRender()}},3100);return}});
+$('u82').addEventListener('click',e=>{if(e.target.closest('[data-gx]')){G=null;renderU82();trRender()}});
 
 function renderMig(){
   if(mt==='alu')mt='fe';fixMt();const M=MT[mt];
@@ -1821,7 +1947,7 @@ function goView(v){for(const x of document.querySelectorAll('nav button'))x.setA
   for(const x of document.querySelectorAll('.view'))x.classList.toggle('on',x.id==='v-'+v);window.scrollTo(0,0);if(v==='pla')renderPlanos()}
 
 /* Auto-actualizar */
-const APPV='20261129165635';
+const APPV='20261129171100';
 (function(){
   if(!GHMODE||location.protocol!=='https:')return;
   try{if(sessionStorage.getItem('wbUpdDone')===APPV){sessionStorage.removeItem('wbUpdDone');toast('✓ App actualizada')}}catch(x){}
@@ -1920,6 +2046,7 @@ function drawIconOld(){const c=document.createElement('canvas');c.width=c.height
   try{db=await claude.use('db')}catch(x){}
   if(!db&&GHMODE){$('syncCard').hidden=false;GH.ui();if(!GH.cfg){$('listMsg').textContent='Conecta la sincronización para guardar.';renderPlanos();return}db=GH.db;assets=GH.assets;GH.start()}
   if(!db){$('listMsg').textContent='El guardado no está disponible en esta vista.';renderPlanos();return}
+  db.doc('ajustes/trabajos').onSnapshot(sn=>{if(!sn.exists){if(Object.keys(TR).length)db.doc('ajustes/trabajos').set({items:TR}).catch(()=>{});return}const d=sn.data();if(d&&d.items&&JSON.stringify(d.items)!==JSON.stringify(TR)){TR=d.items;trSaveLocal();try{const ae=document.activeElement;if(!(ae&&$('trab').contains(ae)&&ae.matches('input,select')))trRender()}catch(x){}}},()=>{});
   db.doc('ajustes/hilo').onSnapshot(s=>{if(Date.now()-hLocalT<3000)return;if(s.exists){const d=s.data();if(d&&typeof d==='object'&&JSON.stringify(d)!==JSON.stringify(HV)){HV=d;try{localStorage.setItem('wbHilo',JSON.stringify(HV))}catch(x){}if(!hEdit)try{renderU82()}catch(x){}}}else if(Object.keys(HV).length)hSave()},()=>{});
   db.doc('ajustes/materiales').onSnapshot(s=>{if(s.exists){const d=s.data();let nl;if(d&&Array.isArray(d.all)&&d.all.length){nl=d.all}else if(d&&Array.isArray(d.list)){nl=BASEM.map(m=>({...m})).concat(d.list)}else return;matsBase=JSON.parse(JSON.stringify(nl));if(JSON.stringify(nl)===JSON.stringify(mlist))return;mlist=nl;histSinMats();try{localStorage.setItem('wbMats2',JSON.stringify(mlist))}catch(x){}fixMat();renderAll()}},()=>{});
   // Material que David pidió añadir: se pone una vez en su cuenta (si luego lo borra, no vuelve).
