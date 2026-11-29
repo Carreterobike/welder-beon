@@ -1129,11 +1129,10 @@ function renderU82(){const v=cur(),M=mt==='inox'?'inox':'fe';{const had=!!(HV.me
  if(sel.mem!=null){const r=RMEM[sel.mem],e=r||hm()[sel.mem];info=r?`<b>${sel.mem} · ${esc(r.n)}</b> (referencia, no se puede sobrescribir)<br>${r.w}`:e?`<b>Memoria ${sel.mem} · ${esc(e.n)}</b><br>${['arco','hilo','gas','diam','volt','vel'].map(x=>`${HL[x]}: ${fmtV(x,e.d)}`).join(' · ')}`:`<b>Memoria ${sel.mem}</b>: vacía. Con GUARDAR metes aquí los datos actuales.`}
  else if(k&&HEXP[k]){const o=HEXP[k];info=`<b>${sel.t||HL[k]}</b><br>${o.q}${o.s.map(([a,b])=>`<br><b>${a}:</b> ${b}`).join('')}${HNUM[k]?`<br><span class="mut">Rango en el manual: ${hf(HNUM[k][0])}–${hf(HNUM[k][1])} ${HNUM[k][3]}${MPAG[k]?` (pág. ${MPAG[k]})`:''}</span>`:MPAG[k]?`<span class="mut"> (manual pág. ${MPAG[k]})</span>`:''}`}
  const editable=!u8.list&&k&&!sel.go&&!sel.t&&sel.mem==null&&k!=='proc'&&(HNUM[k]||HOPT[k]);
- let ed='';if(editable){if(HNUM[k])ed=`<div class="u8ed"><button data-u8d="-1" aria-label="Bajar">−</button><b>${fmtV(k,v)}</b><button data-u8d="1" aria-label="Subir">+</button></div>`;
-  else{const o=Array.isArray(HOPT[k])?HOPT[k]:HOPT[k][M];ed=`<div class="u8ed">${o.map(x=>`<button class="u8o${String(v[k])===String(x)?' on':''}" data-u8o="${x}">${hf(x)}</button>`).join('')}</div>`}}
+ let ed='';
  const R=hRec(M);const rows=['gas','caudal','hilo','arco','stick','crater','hot'];
  const st=k=>{const x=R[k],val=v[k];if(val==null||val==='')return '<span class="mut">sin dato</span>';if(x.rng){const n=+val;return n<x.rng[0]?'<span class="ko">↑ súbelo</span>':n>x.rng[1]?'<span class="ko">↓ bájalo</span>':'<span class="ok">✓</span>'}return x.ok(val)?'<span class="ok">✓</span>':'<span class="ko">revísalo</span>'};
- u8Put(`<div class="u8dev"><div class="u8side l"><div class="u8usb"></div><div class="u8k1"><button data-u8hw="up" aria-label="Cursor arriba">▲</button><button data-u8hw="dn" aria-label="Cursor abajo">▼</button></div></div>
+ u8Put(`<div class="u8dev"><div class="u8side l"><div class="u8usb"></div><div><span class="u8mk" style="display:block;text-align:center;font-size:9px">LÍNEA</span><div class="u8k1"><button data-u8hw="up" aria-label="Cursor arriba">▲</button><button data-u8hw="dn" aria-label="Cursor abajo">▼</button></div></div></div>
    <div class="u8body"><div class="u8brand"><span>Aristo<sup>™</sup> <i>U8<sub>2</sub></i></span></div><div class="u8scr">${scr}${sk(soft)}</div>
    <div class="u8sk">${[0,1,2,3,4].map(j=>`<button data-u8sk="${j}"${softA[j]?'':' disabled'}>S${j+1}</button>`).join('')}</div>
    <div class="u8me"><button data-u8hw="menu" aria-label="MENU"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#fff" stroke-width="1.8"><rect x="3" y="9" width="13" height="10" rx="1.5"/><path d="M6 9V6.5A1.5 1.5 0 0 1 7.5 5H19.5A1.5 1.5 0 0 1 21 6.5V13.5A1.5 1.5 0 0 1 19.5 15H16"/></svg></button><button data-u8hw="enter" aria-label="ENTER"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M19 5v7H6"/><path d="M10 8l-4 4 4 4"/></svg></button></div>
@@ -1822,7 +1821,7 @@ function goView(v){for(const x of document.querySelectorAll('nav button'))x.setA
   for(const x of document.querySelectorAll('.view'))x.classList.toggle('on',x.id==='v-'+v);window.scrollTo(0,0);if(v==='pla')renderPlanos()}
 
 /* Auto-actualizar */
-const APPV='20261129165146';
+const APPV='20261129165635';
 (function(){
   if(!GHMODE||location.protocol!=='https:')return;
   try{if(sessionStorage.getItem('wbUpdDone')===APPV){sessionStorage.removeItem('wbUpdDone');toast('✓ App actualizada')}}catch(x){}
