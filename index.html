@@ -155,7 +155,8 @@ main{padding:10px max(3vw,10px)}
 .rtab{width:100%;border-collapse:collapse;font-size:14px}.rtab th{font-size:12px;color:var(--mut);font-weight:500;text-align:left;padding:3px}.rtab td{padding:5px 3px;border-top:1px solid var(--line);vertical-align:top}.twd{display:inline-block;width:10px;height:10px;border-radius:50%;border:1.5px solid #111;margin-right:4px;vertical-align:-1px}
 .rtab .ok{color:#1a7f37;font-weight:700}.rtab .ko{color:#b45309;font-weight:700;white-space:nowrap}
 .whyb{display:block;margin-top:2px;padding:0;border:0;background:none;color:#2b6cb0;font:500 12px Barlow,sans-serif;cursor:pointer}.whyr td{background:var(--card);border-radius:8px;font-size:13.5px;line-height:1.45;padding:8px!important;color:var(--ink)}
-.ucard{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;margin:0 0 10px}
+.ucard{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;margin:0 0 10px}.abrow{display:flex;align-items:center;gap:8px}.abtn{flex:1;min-width:0;min-height:64px;border-radius:14px;border:2px solid var(--y);background:var(--card2);color:var(--ink);font:700 18px Barlow,sans-serif;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:6px;line-height:1.15}.abtn small{font:600 14px Barlow,sans-serif;color:var(--mut)}.abtn span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.plist{display:flex;flex-direction:column;gap:6px;margin:10px 0}.prow{display:flex;align-items:center;gap:6px}.prow .ppick{flex:1;text-align:left;min-height:48px;border-radius:12px;border:1px solid var(--line);background:var(--card2);color:var(--ink);font:600 17px Barlow,sans-serif;padding:6px 12px;cursor:pointer}.prow .ppick.on{border:2px solid var(--y)}.prow .mico{min-height:48px;min-width:44px}.pesp{display:flex;align-items:center;gap:10px;margin:12px 0 4px}.pesp button{min-width:52px;min-height:48px;border-radius:12px;border:1px solid var(--line);background:var(--card2);color:var(--ink);font:700 22px Barlow,sans-serif;cursor:pointer}.pesp b{font:700 24px Barlow,sans-serif;min-width:90px;text-align:center}
 .urow{display:flex;align-items:center;gap:8px}.urow select{flex:1;min-height:46px;font:600 17px Barlow,sans-serif;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:6px 10px}.uplus{font:700 22px Barlow,sans-serif;color:var(--y)}
 .ulab{font-size:12px;color:var(--mut);margin:10px 2px 4px;text-transform:uppercase;letter-spacing:.06em}
 .espsel{display:flex;gap:6px;flex-wrap:wrap;align-items:center}.espsel button{min-width:44px;min-height:38px;border-radius:19px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:600 15px Barlow,sans-serif;cursor:pointer;padding:2px 12px}.espsel button[aria-pressed=true]{background:var(--y);color:#111;border-color:var(--y)}
@@ -266,9 +267,8 @@ input,textarea,select{background:var(--card2);color:var(--ink);border-color:var(
 <button class="acch" data-m="tig" aria-expanded="false"><span class="acci">TIG</span><span class="acct"><b>Tig 4300i</b><small>ESAB · panel Origo TA24 AC/DC</small></span><i class="chev">▾</i></button>
 <div id="tigMaq" hidden>
   <div class="ucard">
-    <div class="ulab" style="margin-top:0">Mezclar dos materiales</div><div class="urow"><select id="uA" aria-label="Material A"></select><b class="uplus">+</b><select id="uB" aria-label="Material B"></select></div>
-    <div id="espWrap"><div class="ulab" id="espLab">Espesor</div><div class="espsel" id="espSel"></div></div>
-    <div class="ulab">Materiales · toca uno para elegirlo</div><div class="uact"><div id="uInfo" class="uinfo"></div><button class="chipi" id="matsBtn">+ Añadir material</button></div>
+    <div class="abrow"><button class="abtn" data-abp="0" id="abA"></button><b class="uplus">+</b><button class="abtn" data-abp="1" id="abB"></button></div>
+    <div hidden><select id="uA"></select><select id="uB"></select><div id="espWrap"><div id="espLab"></div><div id="espSel"></div></div><div id="uInfo"></div><button id="matsBtn"></button></div>
     <button class="btn y recbtn" id="recBtn">Recomendación para esta unión ›</button>
   </div>
   <div class="machine" aria-live="polite">
@@ -1637,7 +1637,9 @@ const MATX={
   ['Qué vigilar','Rodillos en U con poca presión, sirga de teflón, tubo de contacto de aluminio y manguera recta. Hilo seco y limpio. El hollín negro a los lados es normal con 5356.']]}
 };
 let junta='tope',estado='limpia';try{const j=localStorage.getItem('wbJunta');if(['tope','t','esq'].includes(j))junta=j;const z=localStorage.getItem('wbEstado');if(['limpia','sucia'].includes(z))estado=z}catch(x){}
-let esp=3;try{const q=+localStorage.getItem('wbEsp');if([1,1.5,2,3,4,5,6].includes(q))esp=q}catch(x){}
+let esp=3;try{const q=+localStorage.getItem('wbEsp');if(q>0)esp=q}catch(x){}
+const ESPL=[0.8,1,1.2,1.5,2,2.5,3,4,5,6,8,10,12,15,20];let espS=[esp,esp];try{const q=JSON.parse(localStorage.getItem('wbEspS')||'null');if(Array.isArray(q)&&q.length===2&&q.every(x=>+x>0))espS=q.map(Number)}catch(x){}
+let esp2=null;let pickSide=0;
 const ESPS=[1,1.5,2,3,4,5,6];
 const FAM={
  '5xxx':{n:'Serie 5000 (aluminio-magnesio)',bal:[68,72],hz:[100,120],cast:0},
@@ -1656,8 +1658,8 @@ function famOf(id){const m=matOf(id);return m?m.fam:'6xxx'}
 function bothCast(k){const[a,b]=k.split('+');return FAM[famOf(a)].cast&&FAM[famOf(b)].cast}
 function unionName(k){k=normU(k);const[a,b]=k.split('+');return a===b?matName(a):matName(a)+' + '+matName(b)}
 function espTxt(e){return String(e).replace('.',',')+' mm'}
-function recFor(k,e){k=normU(k);const[a,b]=k.split('+');const A=FAM[famOf(a)],B=FAM[famOf(b)];
-  const anyCast=A.cast||B.cast,both=A.cast&&B.cast,ef=both?null:e;
+function recFor(k,e,eMax){k=normU(k);const[a,b]=k.split('+');const A=FAM[famOf(a)],B=FAM[famOf(b)];if(eMax==null)eMax=(e===esp&&esp2!=null)?esp2:e;
+  const anyCast=A.cast||B.cast,both=A.cast&&B.cast,ef=both?null:e,eg=both?null:eMax;
   const fb=anyCast?(A.cast?famOf(a):famOf(b)):(A.bal[0]<=B.bal[0]?famOf(a):famOf(b));
   const fh=anyCast?fb:(A.hz[1]>=B.hz[1]?famOf(a):famOf(b));
   const thin=!anyCast&&ef!=null&&ef<=1.5;
@@ -1665,9 +1667,10 @@ function recFor(k,e){k=normU(k);const[a,b]=k.split('+');const A=FAM[famOf(a)],B=
   const hz=junta==='esq'?(thin?[120,152]:[80,90]):(thin||junta==='t')?[120,152]:[100,152];
   // Balance según lo limpia que esté la pieza (Miller, The Fabricator)
   const bal=estado==='sucia'?[60,65]:[65,75];
-  const tk=both||(ef!=null&&ef>=5)?'az':'do';
-  const post=anyCast?[15,25]:[Math.max(5,Math.round(4*ef)),25];
-  return{bal:anyCast?[60,65]:bal,hz,up:[0,0],dn:[0,0],post,pre:[0.5,1.5],tw:tk,ex:TW[tk].r.split('–').map(Number),fb,fh,thin,anyCast,both,si:A.si||B.si}}
+  const tk=both||(eg!=null&&eg>=5)?'az':'do';
+  const pl=anyCast?15:Math.max(5,Math.round(Math.min(eg/0.0254,260)/10));const post=[pl,Math.max(25,pl)];
+  const amp=anyCast?null:Math.round(eg/0.0254);const dis=anyCast||(eg!=null&&ef!=null&&eg!==ef);
+  return{bal:anyCast?[60,65]:bal,hz,up:[0,0],dn:[0,0],post,pre:[0.5,1.5],tw:tk,ex:[100,100],fb,fh,thin,anyCast,both,si:A.si||B.si,amp,dis,ef,eg}}
 function famKey(f){return f==='7xxx'?'7020':f==='6xxx'||f==='5xxx'?'6082':'fund'}
 const WHYC={
  cur:'El calor lo controlas tú con el pie según cómo va el baño. En la máquina deja el máximo con margen y pisa solo lo que pida la pieza.',
@@ -1675,9 +1678,10 @@ const WHYC={
  af:'Con inversora, en punta o con la punta un poco truncada, no en bola: lo dicen Miller, Plant Services y la ficha de GCE. TipTiG añade: afila a lo largo, con un cono de 2 a 2,5 veces el diámetro y una pequeña meseta en la punta, porque una aguja se gasta en segundos. Lincoln: punta roma.',
  up:'Con pedal la subida la haces tú. Si la pones larga, la máquina mete calor aunque tú no quieras.',
  dn:'Con pedal, la bajada la haces tú levantando el pie despacio mientras llenas el cráter, así que en la máquina va a 0 (Welding Tips and Tricks, PrimeWeld). Una rampa puesta mete calor de más al final.',
- post:'Miller (libro de TIG): 1 s de postgás por cada 10 A, con un mínimo de unos 5 s; otros soldadores dicen lo mismo, y Welding Tips and Tricks usa 10 s en casi todos sus ajustes. Como vas a pedal, la app calcula los amperios por el espesor: unos 40 A por milímetro (TipTiG), o sea unos 4 s por milímetro. El tungsteno tiene que quedar brillante al enfriarse.',
+ post:'Miller (libro de TIG): 1 s de postgás por cada 10 A, con un mínimo de unos 5 s; otros soldadores dicen lo mismo, y Welding Tips and Tricks usa 10 s en casi todos sus ajustes. Como vas a pedal, la app calcula los amperios por el espesor: unos 40 A por milímetro (TipTiG), o sea unos 4 s por milímetro, sin pasar de los 260 A de tu máquina (26 s). Con dos espesores cuenta la pieza gruesa. El tungsteno tiene que quedar brillante al enfriarse.',
  pre:'Echa el aire antes de cebar para que el arranque salga limpio. Welding Tips and Tricks: de 1 a 1,5 s para la mayoría de trabajos (en aluminio, a veces 1,5 s para que no salga hollín); HP Academy: 1 s; Lincoln y PrimeWeld traen 0,5 s de fábrica. Coinciden en 0,5–1,5 s, y lo que más se repite es 1 s.',
- ex:'Es lo que pide el tungsteno recomendado según la tabla de ESAB, para que el arco cebe bien en alterna. Si cambias de tungsteno, cambia este valor.',
+ ex:'100 es el valor de fábrica. El tiempo de precalentamiento lo calcula la máquina según la corriente; el manual de ESAB (panel TA34, de la misma familia) dice que el ajuste fino es solo para cuando trabajas cerca del límite de corriente del tungsteno. Rango: 80–120.',
+ amp:'Regla de 1 A por cada milésima de pulgada de espesor, unos 40 A por mm (The Fabricator, TipTiG). Con dos espesores distintos se pone para la pieza gruesa: la gruesa absorbe más calor (foro AWS). Es el máximo que pones en la máquina; con el pedal das menos. Si pasa de 260 A (tu máximo), precalienta la pieza gruesa sin pasar de la temperatura que indica la app.',
  gas:'Lo que coinciden las fuentes: Miller y Lincoln, 15–20 CFH (unos 7–9,5 l/min); TipTiG y Welding Tips and Tricks lo calculan por la tobera: unos 2–3 CFH por cada número de tobera, que es más o menos 1 l/min por número (tobera del 8, unos 8 l/min); Kemppi, 7–10 l/min según el tungsteno. Más gas no protege más: hace remolinos, mete aire y salen poros (Miller).'};
 const WHYBAL={
  limpia:'Lo que coinciden las fuentes, en pieza limpia: Miller, de 68 a 75 % para empezar en aluminio limpio (y hasta cerca del 80 % si está muy limpio); The Fabricator, de 60 a 75 %; Lincoln, 65 % de fábrica en sus máquinas y de 65 a 75 % en trabajos estructurales; las pruebas de Welding Tips and Tricks, entre 65 y 70 %. Donde más coinciden es de 65 a 75 %. Más tiempo en negativo: más penetración y el tungsteno dura más; más en positivo: más limpieza del óxido.',
@@ -1695,6 +1699,7 @@ function tipsOf(r){const t=[];
   if(r.anyCast&&!r.both)t.push('La fundición maciza se lleva mucho calor: dirige el arco más hacia la fundición y deja que la otra pieza se funda con el baño. Según Hobart, el precalentamiento se puede usar para compensar piezas de espesores muy distintos; valóralo si la fundición no moja.');
   if(r.both)t.push('Fundición con fundición: limpieza mecánica a fondo antes de soldar, porque el disolvente solo no quita los óxidos incrustados ni los restos de la fundición, que dan poros.');
   else if(r.anyCast)t.push('Limpia la fundición mecánicamente: el disolvente solo no quita los óxidos incrustados ni los restos de la fundición, que dan poros y falta de fusión.');
+  if(r.dis&&!r.anyCast)t.push(`Dos espesores distintos (${String(r.ef).replace('.',',')} + ${String(r.eg).replace('.',',')} mm): el amperaje va para la pieza gruesa y el arco cargado hacia ella, porque absorbe más calor y así no agujereas la fina (foro AWS; otros soldadores en foros dicen lo mismo). El tamaño del cordón lo marca la pieza fina (Welding Tips and Tricks).`);
   if(r.thin)t.push('Chapa fina: puntea mucho, haz cordones cortos alternando zonas y, si puedes, pon un respaldo de cobre o aluminio detrás de la junta para que se lleve el calor.');
   {const [a,b]=normU(mat).split('+'),fams=[famOf(a),famOf(b)],nm=matName(a)+' '+matName(b);
    if(fams.includes('7xxx')||/5083/.test(nm))t.push('Varilla de aportación: TWI indica la R-5556A para el 5083 y el 7020. Con 5356 en el 5083 cuesta llegar a los 40 ksi que piden muchas normas (The Fabricator); la 5183 se creó para dar la máxima resistencia en el 5083 (Airgas). Lincoln dice que la 5356 va bien cuando no se exigen esos 40 ksi. Si la pieza tiene que cumplir una resistencia concreta, confírmalo.');
@@ -1710,6 +1715,7 @@ function recBox(k){k=normU(k);const r=recFor(k,esp);if(!draft)draft=mkDraft(k);c
   const d=(v,[a,b])=>v<a?'up':v>b?'dn':'ok';const rng=([a,b],u)=>a===b?f(a)+u:f(a)+'–'+f(b)+u;
   const dot=t=>`<i class="twd" style="background:${TW[t].c}"></i>`;
   const rows=[['Corriente','Pedal',fixOn.loc?'Pedal':'Panel',fixOn.loc?'ok':null,'cur'],
+   ['Amperaje a fondo',r.amp!=null?(r.amp>260?'≈ '+r.amp+' A (tu máx. 260)':'≈ '+r.amp+' A'):'Más de 260 A','—',null,'amp'],
    ['Tungsteno',dot(r.tw)+TW[r.tw].n,dot(D.tw)+TW[D.tw].n,D.tw===r.tw?'ok':'cam','tw'],
    ['Afilado','En punta, algo truncada','—',null,'af'],
    ['Rampa subida',rng(r.up,' s'),f(D.up)+' s',d(D.up,r.up),'up'],
@@ -1725,7 +1731,7 @@ function recBox(k){k=normU(k);const r=recFor(k,esp);if(!draft)draft=mkDraft(k);c
   const ch=(g,v,l,cur)=>`<button class="espb${cur===v?' on':''}" data-${g}="${v}">${l}</button>`;
   return `<div class="rsel"><span>Unión</span>${ch('junta','tope',JICO.tope+' A tope',junta)}${ch('junta','t',JICO.t+' En T',junta)}${ch('junta','esq',JICO.esq+' Esquina exterior',junta)}</div>
   ${r.anyCast?'<div class="rsel"><span>Pieza</span><button class="espb on" disabled>Fundición</button></div>':`<div class="rsel"><span>Pieza</span>${ch('estado','limpia','Limpia',estado)}${ch('estado','sucia','Sucia o vieja',estado)}</div>`}
-  <div class="rbox"><div class="rhead"><b>Recomendación</b><span>${r.both?'Fundición maciza':(r.anyCast?'Otra pieza · ':'Espesor · ')+espTxt(esp)}</span></div>
+  <div class="rbox"><div class="rhead"><b>Recomendación</b><span>${r.both?'Fundición maciza':r.anyCast?'Otra pieza · '+espTxt(esp):r.eg!==r.ef?'Espesores · '+String(r.ef).replace('.',',')+' + '+espTxt(r.eg):'Espesor · '+espTxt(esp)}</span></div>
   <table class="rtab"><tr><th>Parámetro</th><th>Recomendado</th><th>Mis valores</th><th></th></tr>${rows.map(([n,a,b,c,w])=>{const ed=w==='tw'||RNG[w];
     const cell=!ed?b:editK===w?(w==='tw'?`<span class="dtw">${Object.keys(TW).map(t=>`<button class="dtwb${D.tw===t?' on':''}" data-dtw="${t}">${dot(t)}${TW[t].n}</button>`).join('')}</span><button class="pen ok2" data-edp="">✓</button>`:`<span class="dstep"><button data-dstep="${w}" data-d="-1" aria-label="Bajar">−</button><b>${b}</b><button data-dstep="${w}" data-d="1" aria-label="Subir">+</button></span><button class="pen ok2" data-edp="">✓</button>`):`${b}<button class="pen" data-edp="${w}" aria-label="Editar">✎</button>`;
     return `<tr><td>${n}<button class="whyb" data-why="${w}">¿Por qué? ${openWhy.has(w)?'▴':'▾'}</button></td><td><b>${a}</b></td><td>${cell}</td><td>${c?HH[c]:''}</td></tr><tr class="whyr" data-whyr="${w}"${openWhy.has(w)?'':' hidden'}><td colspan="4">${whyOf(r,w)}</td></tr>`}).join('')}</table>
@@ -1805,8 +1811,28 @@ function openMatEdit(id){const m=mlist.find(x=>x.id===id);if(!m)return;
   <div class="acts"><button class="btn y" data-savemat="${m.id}">Guardar</button><button class="btn ghost" data-cancelmat="1">Cancelar</button></div>`;
   $('expDlg').dataset.k='medit';if(!$('expDlg').open)$('expDlg').showModal();setTimeout(()=>$('edN')&&$('edN').focus(),30)}
 let uiAB=null;
+function openPick(side){pickSide=side;const [a,b]=curAB();const cur=side?b:a;const ms=allMats();
+ const ic='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>';
+ const tr='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M5 7l1 13h12l1-13M9 7V4h6v3"/></svg>';
+ const cast=FAM[famOf(cur)].cast;
+ $('expBody').innerHTML=`<h2>Pieza ${side?'B':'A'}</h2><div class="plist">${ms.map(m=>`<div class="prow"><button class="ppick${m.id===cur?' on':''}" data-ppick="${m.id}">${m.id===cur?'✓ ':''}${esc(m.n)}</button><button class="mico" data-medit="${m.id}" aria-label="Editar ${esc(m.n)}">${ic}</button><button class="mico mdel" data-mdel="${m.id}" aria-label="Borrar ${esc(m.n)}">${tr}</button></div>`).join('')}
+ <button class="btn ghost" id="pAdd" style="width:100%">+ Añadir material</button></div>
+ ${cast?'<p class="mut">Fundición: la app la trata como pieza maciza (más de 20 mm), así que no lleva espesor.</p>':`<div class="ulab">Espesor de esta pieza</div><div class="pesp"><button data-pesp="-1" aria-label="Menos">−</button><b>${String(espS[side]).replace('.',',')} mm</b><button data-pesp="1" aria-label="Más">+</button></div>`}
+ <button class="btn y" data-pclose="1" style="width:100%;margin-top:8px">Listo</button>`;
+ $('expDlg').dataset.k='pick';if(!$('expDlg').open)$('expDlg').showModal()}
+document.addEventListener('click',e=>{
+ const ab=e.target.closest('[data-abp]');if(ab){openPick(+ab.dataset.abp);return}
+ if(!$('expDlg').open||$('expDlg').dataset.k!=='pick')return;
+ const pp=e.target.closest('[data-ppick]');if(pp){const [a,b]=curAB();const id=pp.dataset.ppick;pushHist();uiAB=pickSide?[a,id]:[id,b];mat=normU(uiAB.join('+'));sel=-1;if(applySaved(mat))flash('Tus parámetros guardados');renderAll();openPick(pickSide);return}
+ const pe=e.target.closest('[data-pesp]');if(pe){const i=ESPL.indexOf(+espS[pickSide]);let j=i<0?ESPL.findIndex(x=>x>=espS[pickSide]):i+(+pe.dataset.pesp);j=Math.max(0,Math.min(ESPL.length-1,j));espS[pickSide]=ESPL[j];renderAll();openPick(pickSide);return}
+ if(e.target.closest('#pAdd')){openMats();return}
+ if(e.target.closest('[data-pclose]')){$('expDlg').close();return}});
+function espCalc(a,b){const nc=[[a,espS[0]],[b,espS[1]]].filter(([m])=>!FAM[famOf(m)].cast).map(([,e])=>+e);if(nc.length){esp=Math.min(...nc);esp2=Math.max(...nc)}else{esp2=null}try{localStorage.setItem('wbEsp',esp);localStorage.setItem('wbEspS',JSON.stringify(espS))}catch(x){}}
+function curAB(){const k=normU(mat);let[a,b]=k.split('+');if(uiAB&&normU(uiAB.join('+'))===k)[a,b]=uiAB;return [a,b]}
+function abLabel(id,e){const m=matOf(id);const c=FAM[famOf(id)].cast;return `<span>${esc(m?m.n:'—')}</span><small>${c?'maciza':String(e).replace('.',',')+' mm'}</small>`}
 function renderUnion(){
   const k=normU(mat);let[a,b]=k.split('+');if(uiAB&&normU(uiAB.join('+'))===k)[a,b]=uiAB;const ms=allMats();
+  espCalc(a,b);if($('abA')){$('abA').innerHTML=abLabel(a,espS[0]);$('abB').innerHTML=abLabel(b,espS[1])}
   const opt=s=>ms.map(m=>`<option value="${m.id}"${m.id===s?' selected':''}>${esc(m.n)}</option>`).join('');
   $('uA').innerHTML=opt(a);$('uB').innerHTML=opt(b);
   const both=bothCast(k),one=!both&&(FAM[famOf(a)].cast||FAM[famOf(b)].cast);
@@ -1950,7 +1976,7 @@ function goView(v){for(const x of document.querySelectorAll('nav button'))x.setA
   for(const x of document.querySelectorAll('.view'))x.classList.toggle('on',x.id==='v-'+v);window.scrollTo(0,0);if(v==='pla')renderPlanos()}
 
 /* Auto-actualizar */
-const APPV='20261130092124';
+const APPV='20261130224528';
 (function(){
   if(!GHMODE||location.protocol!=='https:')return;
   try{if(sessionStorage.getItem('wbUpdDone')===APPV){sessionStorage.removeItem('wbUpdDone');toast('✓ App actualizada')}}catch(x){}
@@ -1981,7 +2007,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-esp2]');if
   const me=e.target.closest('[data-medit]');if(me){openMatEdit(me.dataset.medit);return}
   const md=e.target.closest('[data-mdel]');if(md){if(allMats().length<=1){toastMsg('Tiene que quedar al menos un material');return}
     if(!md.classList.contains('arm')){document.querySelectorAll('.mico.arm').forEach(x=>{x.classList.remove('arm');x.innerHTML=x.dataset.ico});md.dataset.ico=md.innerHTML;md.classList.add('arm');md.innerHTML+='Borrar';clearTimeout(md._t);md._t=setTimeout(()=>{if(md.isConnected){md.classList.remove('arm');md.innerHTML=md.dataset.ico}},3000);return}
-    const id=md.dataset.mdel;pushHist();mlist=mlist.filter(m=>m.id!==id);saveMats();fixMat();renderAll();return}
+    const id=md.dataset.mdel;pushHist();mlist=mlist.filter(m=>m.id!==id);saveMats();fixMat();renderAll();if($('expDlg').open&&$('expDlg').dataset.k==='pick')openPick(pickSide);return}
   const pk=e.target.closest('[data-pick]');if(pk){pushHist();const id=pk.dataset.pick;uiAB=[id,id];mat=normU(id+'+'+id);sel=-1;if(applySaved(mat))flash('Tus parámetros guardados');renderAll();return}
   const eb=e.target.closest('[data-esp]');if(eb){esp=+eb.dataset.esp;try{localStorage.setItem('wbEsp',esp)}catch(x){}renderAll();openRec();return}});
 $('recBtn').addEventListener('click',openRec);$('matsBtn').addEventListener('click',openMats);
