@@ -237,6 +237,7 @@ input,textarea,select{background:var(--card2);color:var(--ink);border-color:var(
 .tcard{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;text-align:left;background:#1d1d1d;border:1px solid #3a3a3a;border-radius:10px;padding:10px 12px;margin:6px 0;color:#fff;cursor:pointer}.tcard span{color:#aaa;font-size:14px}
 #trab .btn{margin:6px 6px 0 0}
 .u8dev button,.u8info button{touch-action:manipulation;-webkit-user-select:none;user-select:none}
+.u8pop{border:2px solid #1f2a1f;background:#cfdccb;margin:2px 0 4px;padding:2px 6px;font:700 13px ui-monospace,Menlo,monospace}.u8pop div{display:flex;justify-content:space-between}
 .u8dev{display:grid;grid-template-columns:34px 1fr 34px;align-items:center;background:#1a1a1a;border-radius:20px;padding:10px 4px;box-shadow:0 6px 14px rgba(0,0,0,.5),inset 0 0 0 2px #333}
 .u8side{display:flex;flex-direction:column;align-items:center;gap:6px}.u8side.l{justify-content:flex-start;align-self:stretch;padding-top:24px;gap:118px}.u8usb{width:12px;height:56px;border-radius:4px;background:#2a2a2a;box-shadow:inset 0 0 0 2px #444}
 .u8k1{width:30px;height:62px;border-radius:9px;background:repeating-linear-gradient(0deg,#333 0 3px,#1c1c1c 3px 6px);box-shadow:0 2px 0 #000,inset 0 0 0 2px #0a0a0a;display:flex;flex-direction:column;overflow:hidden}.u8k1 button{flex:1;border:0;background:transparent;color:#f2b705;font:800 16px Barlow,sans-serif;cursor:pointer;padding:0}.u8k1 button:active{background:rgba(255,255,255,.18)}.u8mk{color:#bbb;font:800 13px Barlow,sans-serif}
@@ -1122,7 +1123,8 @@ function renderU82(){const v=cur(),M=mt==='inox'?'inox':'fe';{const had=!!(HV.me
   if(it.t)return `<div class="u8l${on}" data-u8i="${j}"><span class="u8k">${it.t}</span></div>`;
   return `<div class="u8l${on}" data-u8i="${j}"><span class="u8k">${HL[it.k]}${it.go?' ▸':''}</span><span class="u8v">${it.val||(it.go?'':fmtV(it.k,v))}</span></div>`};
  let scr='',soft=[];
- const big=()=>`<div class="u8top"><span>${esc(v.prog||'—')}</span><span>${v.pos||''}</span></div>
+ const pop=()=>{if(!u8.pop||Date.now()-u8.pop>3000)return '';const a=hMine(v)&&v.vel!=null?ampAt(+v.vel):null;return `<div class="u8pop"><div><span>TENSION</span><span>${v.volt!=null?f1(v.volt).replace(',','.'):'—'}${v.sin!=='OFF'&&v.corr!=null?' ('+(+v.corr>=0?'+':'−')+f1(Math.abs(+v.corr)).replace(',','.')+')':''}V</span></div><div><span>CORRIENTE</span><span>${a!=null?'~'+a+'A':'—'}</span></div></div>`};
+ const big=()=>pop()+`<div class="u8top"><span>${esc(v.prog||'—')}</span><span>${v.pos||''}</span></div>
    <div class="u8big"><div class="u8bl${u8.i===0?' on':''}" data-u8i="0"><i>#</i><b>${v.volt!=null?f1(v.volt):'—'}</b> Volt${corrS(v)?` <small>${corrS(v)}</small>`:''}</div><div><b>${v.amp!=null?v.amp:0}</b> Amp <small>${v.amp!=null?'≈ al soldar':''}</small></div><div class="u8bl${u8.i===1?' on':''}" data-u8i="1"><i>✱</i><b>${hf(v.vel)}</b>m/min</div></div>`;
  if(u8.s==='medida'){scr=big();soft=u8.f2?['','','','','1 2']:['PURGA<br>GAS','ALIM.<br>HILO',gatL,'REMOTO','1 2']}
  else if(u8.s==='rapido'){scr=`<div class="u8h">MODO RÁPIDO</div>`+big();soft=u8.f2?['','','','','1 2']:['DATOS<br>SOLD. 1','DATOS<br>SOLD. 2','DATOS<br>SOLD. 3','DATOS<br>SOLD. 4','1 2']}
@@ -1213,7 +1215,7 @@ function u8Enter(){const v=cur(),L=u8Lines(v),sel=L[u8.i]||{};
  if(sel.k&&HOPT[sel.k]&&canEdit(sel)){const o=optsOf(sel.k);u8.list0=u8.i;u8.list={k:sel.k,o};u8.i=Math.max(0,o.findIndex(x=>String(x)===String(v[sel.k])));return renderU82()}
  if(sel.t)return u8Flash('Esta parte de la máquina no está copiada en la app (no cambia nada al soldar).');
  renderU82()}
-function u8Knob(d,which){const v=cur(),L=u8Lines(v),sel=L[u8.i]||{};
+function u8Knob(d,which){const v=cur(),L=u8Lines(v),sel=L[u8.i]||{};if((u8.s==='medida'||u8.s==='rapido')&&which==='v'){u8.pop=Date.now();clearTimeout(u8.popT);u8.popT=setTimeout(()=>{u8.pop=0;try{renderU82()}catch(x){}},3000)}
  if(u8.store){u8.store.p=Math.min(255,Math.max(1,u8.store.p+d));return renderU82()}
  if(u8.copy){u8.copy.p=Math.min(255,Math.max(1,u8.copy.p+d));return renderU82()}
  if(u8.list){u8.i=Math.min(L.length-1,Math.max(0,u8.i+d));return renderU82()}
@@ -1249,20 +1251,33 @@ let G=null;// guía activa {steps,i,t0,job,fin}
 const trSaveLocal=()=>{try{localStorage.setItem('wbTrab',JSON.stringify(TR))}catch(x){}};
 function trPut(job){TR[job.id]=job;trSaveLocal();if(db){const p=db.doc('ajustes/trabajos');const fn=d=>{d=d&&typeof d==='object'?d:{};d.items=d.items||{};d.items[job.id]=job;return d};(p.apply?p.apply(fn):p.set(fn({items:TR}))).catch(()=>{})}}
 function trDel(id){delete TR[id];trSaveLocal();if(db){const p=db.doc('ajustes/trabajos');const fn=d=>{d=d&&typeof d==='object'?d:{};d.items=d.items||{};delete d.items[id];return d};(p.apply?p.apply(fn):p.set(fn({items:TR}))).catch(()=>{})}}
+// Datos de TU máquina (ventanita «CORRIENTE ~A» del U82 al girar #), programa JMR 37: pulsado, Fe ER70S 1,0 mm, Ar + 8 % CO₂
+const HDAT=[[4.7,95],[6.0,116],[6.1,117]];
+// Lo que tú has soldado de verdad (espesor en mm → velocidad de hilo que te funcionó)
+const HREAL={8:6.0};
+const hFit=(()=>{const n=HDAT.length,sx=HDAT.reduce((s,p)=>s+p[0],0),sy=HDAT.reduce((s,p)=>s+p[1],0),sxx=HDAT.reduce((s,p)=>s+p[0]*p[0],0),sxy=HDAT.reduce((s,p)=>s+p[0]*p[1],0);const m=(n*sxy-sx*sy)/(n*sxx-sx*sx);return {m,b:(sy-m*sx)/n,lo:Math.min(...HDAT.map(p=>p[0])),hi:Math.max(...HDAT.map(p=>p[0]))}})();
+const hMine=v=>v&&v.arco==='Pulsado'&&/ER70S/.test(v.hilo||'')&&/8%/.test(v.gas||'')&&+v.diam===1;
+const ampAt=vel=>Math.round(hFit.m*vel+hFit.b);const velFor=a=>Math.round((a-hFit.b)/hFit.m*10)/10;
+const inData=vel=>vel>=hFit.lo-0.05&&vel<=hFit.hi+0.05;
 function trProg(j){// parámetros programados para el trabajo
  const fe=j.mt==='fe',P=HPOS[j.pos]||HPOS.plano,mm=+String(j.mm).replace(',','.');
- const o={arco:fe?'Corto':'Pulsado',hilo:j.hilo,gas:j.gas,diam:j.diam,corr:0,crater:'ON',hot:'OFF'};
- if(fe&&mm>0){const b=mm/0.0254;o.amp=[Math.round(b*P.f[0]),Math.round(b*P.f[1])];o.vel=Math.round(((o.amp[0]+o.amp[1])/2)*1.3*0.0254*10)/10}
+ const cv=hv();const o={arco:fe?(cv.arco||'Pulsado'):'Pulsado',hilo:j.hilo,gas:j.gas,diam:j.diam,corr:null,crater:'ON',hot:'OFF'};
+ if(fe&&mm>0){const b=mm/0.0254;o.amp=[Math.round(b*P.f[0]),Math.round(b*P.f[1])];const am=(o.amp[0]+o.amp[1])/2;
+  if(hMine({...o,diam:j.diam})&&HREAL[mm]!=null){o.vel=HREAL[mm];o.velSrc='real'}else if(hMine({...o,diam:j.diam})){let vv=velFor(am);o.velSrc=inData(vv)?'mine':'aprox';const cap=Object.entries(HREAL).filter(([e])=>+e>=mm).map(([e,v])=>[+e,v]).sort((a,b)=>a[1]-b[1])[0];if(cap&&vv>cap[1]){vv=cap[1];o.velSrc='cap';o.capE=cap[0]}else{const fl=Object.entries(HREAL).filter(([e])=>+e<mm).map(([e,v])=>[+e,v]).sort((a,b)=>b[0]-a[0])[0];if(fl&&vv>fl[1]*1.5){o.velSrc='floor';o.capE=fl[0];o.velCalc=vv;vv=fl[1]}}o.vel=Math.max(0.8,vv)}else{o.vel=Math.round(am*1.3*0.0254*10)/10;o.velSrc='miller'}}
+ // lo que te funcionó a ti en un trabajo guardado del mismo espesor y posición
+ const prev=Object.values(TR).filter(x=>x.mt===j.mt&&+String(x.mm).replace(',','.')===mm&&x.pos===j.pos&&x.fin&&x.fin.vel!=null).sort((a,b)=>b.ts-a.ts)[0];
+ if(prev){o.vel=prev.fin.vel;o.velSrc='prev';o.prev=prev;if(prev.fin.corr!=null)o.corr=prev.fin.corr;if(prev.fin.arco)o.arco=prev.fin.arco}
  return o}
+const mm0=j=>+String(j.mm).replace(',','.');
 const trAmpS=a=>!a?'—':a[0]===a[1]?`≈ ${a[0]} A`:`≈ ${a[0]}–${a[1]} A`;
 function trProgHTML(j,o){const fe=j.mt==='fe';const P=HPOS[j.pos]||HPOS.plano;
  const row=(a,b,c)=>`<tr><td>${a}</td><td><b>${b}</b></td><td class="mut">${c||''}</td></tr>`;
  return `<table class="rtab"><tr><th>En la máquina</th><th>Poner</th><th>De dónde sale</th></tr>
-  ${row('Menú · Tipo de arco',o.arco,fe?'Arco corto: vale para todas las posiciones (Miller).':'Pulsado en inox (recomendación de la app, ver tabla).')}
+  ${row('Menú · Tipo de arco',o.arco,o.velSrc==='prev'?'El que usaste la última vez.':fe?'El que tienes puesto (tu programa).':'Pulsado en inox (recomendación de la app, ver tabla).')}
   ${row('Menú · Tipo de hilo',esc(o.hilo||'—'),'El tuyo')}${row('Menú · Gas',esc(o.gas||'—'),'El tuyo')}${row('Menú · Diámetro',o.diam?f1(o.diam)+' mm':'—','El tuyo')}
-  ${row('Amperaje objetivo',trAmpS(o.amp),fe?'1 A por milésima de pulgada (Miller, Airgas, The Fabricator, Hobart, Yeswelder). '+P.n+': '+P.w:'Para inox no he encontrado una regla contrastada.')}
-  ${row('Velocidad de hilo (✱) para empezar',o.vel!=null?f1(o.vel)+' m/min':'—',o.vel!=null?'<b>Calculado</b> con la regla de Miller (1,3 pulgadas por amperio para 1,0 mm). Ajusta hasta el amperaje objetivo.':'Sin regla: empieza con tus valores y mide.')}
-  ${row('Corrección de tensión (#)','0,0','Con sinergia la tensión la pone la máquina; empieza en 0 y corrige con probetas.')}
+  ${row('Amperaje según la regla',trAmpS(o.amp),fe?'Regla general de 1 A por milésima de pulgada (Miller, Airgas, The Fabricator, Hobart, Yeswelder), pensada para una pasada. '+P.n+': '+P.w+(o.amp&&o.amp[0]>130?' <b>Ojo:</b> en chapa gruesa esta regla te puede dar mucho más de lo que usas: en 8 mm tú soldaste a 6,0 m/min (≈116 A en la ventanita).':''):'Para inox no he encontrado una regla contrastada.')}
+  ${row('Velocidad de hilo (✱)',o.vel!=null?f1(o.vel)+' m/min':'—',o.velSrc==='prev'?`<b>La que te funcionó</b> en «${esc(o.prev.nombre||'trabajo anterior')}» (${new Date(o.prev.ts).toLocaleDateString('es-ES')}).`:o.velSrc==='real'?`<b>La que usaste tú</b> en ${String(mm0(j)).replace('.',',')} mm y te funcionó.`:o.velSrc==='mine'?'Aproximado con los datos de <b>tu máquina</b> (4,7 → 95 A, 6,0 → 116 A, 6,1 → 117 A).':o.velSrc==='aprox'?'<b>Aproximado</b> alargando la recta de tus datos (4,7 → 95 A, 6,0 → 116 A, 6,1 → 117 A); está fuera de lo medido, así que es poco fiable. Mira la ventanita «CORRIENTE ~A» al girar #.':o.velSrc==='floor'?`Empieza en lo que usaste en ${String(o.capE).replace('.',',')} mm y sube poco a poco mirando la ventanita «CORRIENTE ~A». La recta de tus datos daría ${f1(o.velCalc)} m/min, demasiado lejos de lo que tengo medido para fiarse.`:o.velSrc==='cap'?`La regla daría más, pero en ${String(o.capE).replace('.',',')} mm (más grueso) tú usaste esta velocidad y te funcionó, así que no paso de ahí. Ajusta con la probeta.`:o.vel!=null?'<b>Calculado</b> con la regla de Miller (1,3 pulgadas por amperio para 1,0 mm). Ajusta hasta el amperaje objetivo.':'Sin regla: empieza con tus valores y mide.')}
+  ${row('Corrección de tensión (#)',o.corr!=null?(o.corr>0?'+':'')+f1(o.corr):'La tuya',o.corr!=null?'La que usaste la última vez.':'No la toco: con tu programa usas +4,0 y te funciona.')}
   ${row('Ajuste · Relleno de cráter',o.crater,'Evita poros y grietas al final (ESAB, Kemppi).')}${row('Ajuste · Arranque en caliente',o.hot,'En hierro e inox solo si el inicio queda frío (Kemppi, ESAB).')}
  </table>`}
 // ---- guía sobre el panel ----
@@ -1288,8 +1303,8 @@ function gSteps(j,o,fromMem){const S=[];const v0=()=>cur();
   if(String(v0().hot||'OFF')!==o.hot)S.push({t:`Pulsa S2 (ARRAN CALIEN) para ponerlo en ${o.hot}.`,k:()=>'.u8sk [data-u8sk="1"]',done:()=>(cur().hot||'OFF')===o.hot});
   S.push({t:'Pulsa S5 (SALIR).',k:()=>'.u8sk [data-u8sk="4"]',done:()=>u8.s==='menu'})}
  S.push({t:'Pulsa S2 (MEDIDA).',k:()=>'.u8sk [data-u8sk="1"]',done:()=>u8.s==='medida'});
- if(o.vel!=null)S.push({t:`Gira la rueda ✱ hasta ${f1(o.vel)} m/min.`,k:()=>cur().vel>o.vel?'[data-u8hw="w-"]':'[data-u8hw="w+"]',done:()=>Math.abs(cur().vel-o.vel)<0.05});
- {const tc=+o.corr||0;const s=(tc>0?'+':tc<0?'−':'')+f1(Math.abs(tc));if(cur().sin!=='OFF')S.push({t:`Gira la rueda # hasta que entre paréntesis ponga (${s}).`,k:()=>(+cur().corr||0)>tc?'[data-u8hw="v-"]':'[data-u8hw="v+"]',done:()=>Math.abs((+cur().corr||0)-tc)<0.01})}
+ if(o.vel!=null)S.push({t:`Gira la rueda ✱ hasta ${f1(o.vel)} m/min.${hMine(cur())?' Si tocas # verás en la ventanita la corriente aproximada.':''}`,k:()=>cur().vel>o.vel?'[data-u8hw="w-"]':'[data-u8hw="w+"]',done:()=>Math.abs(cur().vel-o.vel)<0.05});
+ if(o.corr!=null){const tc=+o.corr||0;const s=(tc>0?'+':tc<0?'−':'')+f1(Math.abs(tc));if(cur().sin!=='OFF')S.push({t:`Gira la rueda # hasta que entre paréntesis ponga (${s}).`,k:()=>(+cur().corr||0)>tc?'[data-u8hw="v-"]':'[data-u8hw="v+"]',done:()=>Math.abs((+cur().corr||0)-tc)<0.01})}
  S.push({t:`Suelda una probeta y mira los amperios en la pantalla. Objetivo: <b>${trAmpS(o.amp)}</b>. Si te quedas corto sube el hilo (✱), si te pasas bájalo. Cuando el cordón esté bien, pulsa «Ya está» arriba, en el trabajo.`,k:()=>null,done:()=>G&&G.soldado});
  S.push({t:'Guárdalo en una memoria: pulsa MENU.',k:()=>'[data-u8hw="menu"]',done:()=>u8.s==='menu'||u8.s==='memoria'||(u8.lastStore&&u8.lastStore.t>G.t0)});
  S.push({t:'Pulsa S3 (MEMORIA).',k:()=>'.u8sk [data-u8sk="2"]',done:()=>u8.s==='memoria'||(u8.lastStore&&u8.lastStore.t>G.t0)});
@@ -1976,7 +1991,7 @@ function goView(v){for(const x of document.querySelectorAll('nav button'))x.setA
   for(const x of document.querySelectorAll('.view'))x.classList.toggle('on',x.id==='v-'+v);window.scrollTo(0,0);if(v==='pla')renderPlanos()}
 
 /* Auto-actualizar */
-const APPV='20261130224528';
+const APPV='20261201182504';
 (function(){
   if(!GHMODE||location.protocol!=='https:')return;
   try{if(sessionStorage.getItem('wbUpdDone')===APPV){sessionStorage.removeItem('wbUpdDone');toast('✓ App actualizada')}}catch(x){}
