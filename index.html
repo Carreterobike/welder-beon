@@ -1036,7 +1036,7 @@ function hRec(m){const d=hv().diam||1.0;const r=Math.round;
  }}
 const HL={prog:'Programa',arco:'Tipo de arco',hilo:'Tipo de hilo',gas:'Gas de protección',diam:'Diámetro de hilo',volt:'Tensión',corr:'Corrección',vel:'Velocidad hilo',sin:'Modo sinérgico',gat:'Gatillo',crater:'Relleno de cráter',hot:'Arranque en caliente',caudal:'Caudal de gas',stick:'Stickout'};
 const HEXP={
- volt:{q:'En pasos de 0,25 V; la pantalla enseña un decimal (manual). Con sinergia, la tensión se pone como diferencia (+ o −) respecto a la línea sinérgica: es el número entre paréntesis, y la rueda # mueve esa diferencia. Ojo: en la máquina, con sinergia, al cambiar la velocidad de hilo la tensión se mueve sola con la línea sinérgica; la app no conoce esa línea, así que aquí la tensión solo cambia con #. ',q0:'Con modo sinérgico en ON, la tensión la pone la máquina según la velocidad de hilo; el número entre paréntesis es la corrección que tú le sumas o restas.',s:[['Si la subes','Arco más largo, cordón más plano y ancho. Si te pasas: mordeduras y salpicadura fina.'],['Si la bajas','Arco más corto, cordón más alto y estrecho. Si te pasas: el hilo tropieza y salpica gordo.']]},
+ volt:{q:'En pasos de 0,25 V; la pantalla enseña un decimal (manual). Con sinergia, la tensión se pone como diferencia (+ o −) respecto a la línea sinérgica: es el número entre paréntesis, y la rueda # mueve esa diferencia. Con tu programa (JMR 37) la app ya conoce la línea sinérgica, leída de tu vídeo: al cambiar la velocidad de hilo la tensión se mueve sola, como en la máquina (de 4,1 a 9,5 m/min). Fuera de ese rango, o con otro programa, la tensión solo cambia con #. ',q0:'Con modo sinérgico en ON, la tensión la pone la máquina según la velocidad de hilo; el número entre paréntesis es la corrección que tú le sumas o restas.',s:[['Si la subes','Arco más largo, cordón más plano y ancho. Si te pasas: mordeduras y salpicadura fina.'],['Si la bajas','Arco más corto, cordón más alto y estrecho. Si te pasas: el hilo tropieza y salpica gordo.']]},
  corr:{q:'Es lo que le has sumado o restado a la tensión de la sinergia. En tu foto: +4,0 V.',s:[['Cómo ajustarla','En pasos pequeños (el U82 va de 0,25 en 0,25 V) y haciendo una probeta.']]},
  vel:{q:'Velocidad a la que sale el hilo. En sinergia es el mando principal: más velocidad = más corriente y más calor; la máquina ajusta la tensión sola.',s:[['Referencia','Wikipedia (GMAW): en soldadura manual va normalmente de 2 a 10 m/min.']]},
  sin:{q:'Con sinergia en ON, tú eliges la velocidad de hilo y la máquina ajusta la tensión (y el pulso) según la línea de tu material, hilo y gas.',s:[['Importante','La línea elegida en el menú principal tiene que coincidir con el hilo, el diámetro y el gas que llevas puestos.']]},
@@ -1120,8 +1120,8 @@ function u8Lines(v){const M=mt==='inox'?'inox':'fe',P=v.arco==='Pulsado';
  if(u8.s==='conf')return ['Idioma','Bloqueo con código','Mandos a distancia','Valores por defecto MIG/MAG','Valores por defecto MMA','Habilitar remoto del panel','Supervisión del alimentador','Guardado automático','Cambio de datos con el gatillo','Varios alimentadores','Funciones de calidad','Mantenimiento','Unidad de longitud','Frecuencia de medida','Clave de registro'].map(t=>({t,k:'conf'}));
  if(u8.s==='herr')return ['Registro de errores','Exportar / importar','Gestor de archivos','Límites de ajuste','Límites de medida','Estadísticas de producción','Funciones de calidad','Datos sinérgicos de usuario','Calendario','Cuentas de usuario','Información de la unidad'].map(t=>({t,k:'herr'}));
  return []}
-const f1=n=>(Math.round(+n*10)/10).toFixed(1).replace('.',',');const corrS=v=>v.sin!=='OFF'&&v.corr!=null&&v.corr!==''?` (${+v.corr>0?'+':+v.corr<0?'−':''}${f1(Math.abs(+v.corr))})`:'';
-const fmtV=(k,v)=>{const x=v[k];if(x==null||x==='')return '—';if(k==='volt')return `${f1(x)}${corrS(v)} V`;if(['hotu','cratu'].includes(k))return f1(x)+' V';if(k==='diam')return hf(x)+' mm';return HNUM[k]?`${hf(x)} ${HNUM[k][3]}`:hf(x)};
+const f1=n=>(Math.round(+n*10)/10).toFixed(1).replace('.',',');const corrS=v=>v.sin!=='OFF'&&v.corr!=null&&v.corr!==''?` (${+v.corr>0?'+':+v.corr<0?'−':''}${tr1(Math.abs(+v.corr))})`:'';
+const fmtV=(k,v)=>{const x=v[k];if(x==null||x==='')return '—';if(k==='volt')return `${tr1(x)}${corrS(v)} V`;if(['hotu','cratu'].includes(k))return f1(x)+' V';if(k==='diam')return hf(x)+' mm';return HNUM[k]?`${hf(x)} ${HNUM[k][3]}`:hf(x)};
 const canEdit=(sel)=>{const k=sel.k;return k&&!sel.go&&!sel.t&&sel.mem==null&&k!=='proc'&&(HNUM[k]||HOPT[k])};
 function renderU82(){const v=cur(),M=mt==='inox'?'inox':'fe';{const had=!!(HV.mem&&HV.mem[M]);hm();if(!had)hSave()}const L=u8Lines(v);if(u8.i>=L.length)u8.i=Math.max(0,L.length-1);const sel=L[u8.i]||{};
  const busy=u8.ask||u8.list||u8.store||u8.copy||u8.f2;const onK=busy?[]:u8.s==='ajuste'?[v.crater==='ON',v.hot==='ON',(v.gat||'4T')==='4T']:u8.s==='medida'?[0,0,(v.gat||'4T')==='4T']:[];let softA=[];const sk=a=>{softA=a;return `<div class="u8soft">${a.map((x,j)=>`<button data-u8sk="${j}"${x?'':' disabled'}${onK[j]?' class="on"':''}>${x||''}</button>`).join('')}</div>`};
@@ -1132,9 +1132,9 @@ function renderU82(){const v=cur(),M=mt==='inox'?'inox':'fe';{const had=!!(HV.me
   if(it.t)return `<div class="u8l${on}" data-u8i="${j}"><span class="u8k">${it.t}</span></div>`;
   return `<div class="u8l${on}" data-u8i="${j}"><span class="u8k">${HL[it.k]}${it.go?' ▸':''}</span><span class="u8v">${it.val||(it.go?'':fmtV(it.k,v))}</span></div>`};
  let scr='',soft=[];
- const pop=()=>{if(!u8.pop||Date.now()-u8.pop>3000)return '';const a=hMine(v)&&v.vel!=null?ampAt(+v.vel):null;return `<div class="u8pop"><div><span>TENSION</span><span>${v.volt!=null?f1(v.volt).replace(',','.'):'—'}${v.sin!=='OFF'&&v.corr!=null?' ('+(+v.corr>=0?'+':'−')+f1(Math.abs(+v.corr)).replace(',','.')+')':''}V</span></div><div><span>CORRIENTE</span><span>${a!=null?'~'+a+'A':'—'}</span></div></div>`};
+ const pop=()=>{if(!u8.pop||Date.now()-u8.pop>3000)return '';const a=hMine(v)&&v.vel!=null?ampAt(+v.vel):null;return `<div class="u8pop"><div><span>TENSION</span><span>${v.volt!=null?tr1(v.volt).replace(',','.'):'—'}${v.sin!=='OFF'&&v.corr!=null?' ('+(+v.corr>=0?'+':'−')+tr1(Math.abs(+v.corr)).replace(',','.')+')':''}V</span></div><div><span>CORRIENTE</span><span>${a!=null?'~'+a+'A':'—'}</span></div></div>`};
  const big=()=>pop()+`<div class="u8top"><span>${esc(v.prog||'—')}</span><span>${v.pos||''}</span></div>
-   <div class="u8big"><div class="u8bl${u8.i===0?' on':''}" data-u8i="0"><i>#</i><b>${v.volt!=null?f1(v.volt):'—'}</b> Volt${corrS(v)?` <small>${corrS(v)}</small>`:''}</div><div><b>${v.amp!=null?v.amp:0}</b> Amp <small>${v.amp!=null?'≈ al soldar':''}</small></div><div class="u8bl${u8.i===1?' on':''}" data-u8i="1"><i>✱</i><b>${hf(v.vel)}</b>m/min</div></div>`;
+   <div class="u8big"><div class="u8bl${u8.i===0?' on':''}" data-u8i="0"><i>#</i><b>${v.volt!=null?tr1(v.volt):'—'}</b> Volt${corrS(v)?` <small>${corrS(v)}</small>`:''}</div><div><b>${v.amp!=null?v.amp:0}</b> Amp <small>${v.amp!=null?'≈ al soldar':''}</small></div><div class="u8bl${u8.i===1?' on':''}" data-u8i="1"><i>✱</i><b>${hf(v.vel)}</b>m/min</div></div>`;
  if(u8.s==='medida'){scr=big();soft=u8.f2?['','','','','1 2']:['PURGA<br>GAS','ALIM.<br>HILO',gatL,'REMOTO','1 2']}
  else if(u8.s==='rapido'){scr=`<div class="u8h">MODO RÁPIDO</div>`+big();soft=u8.f2?['','','','','1 2']:['DATOS<br>SOLD. 1','DATOS<br>SOLD. 2','DATOS<br>SOLD. 3','DATOS<br>SOLD. 4','1 2']}
  else{const T={menu:'MIG/MAG (HILO) '+String(v.arco||'').toUpperCase(),ajuste:u8.edit!=null?`EDITAR MEMORIA ${u8.edit}`:'AJUSTE DATOS SOLDADURA',memoria:'MEMORIA DATOS SOLDADURA',conf:'CONFIGURACIÓN',herr:'HERRAMIENTAS'}[u8.s];
@@ -1175,6 +1175,7 @@ function u8Scroll(){const el=document.querySelector('#u82 .u8list .u8l.on'),ls=e
 function u8Step(k,d){const v=cur();if(k==='volt'&&v.volt!=null){const P=v.arco==='Pulsado',mn=P?10:8,mx=P?50:60;const nv=Math.min(mx,Math.max(mn,+v.volt+d*0.25));const dd=nv-(+v.volt);v.volt=Math.round(nv*100)/100;if(v.sin!=='OFF')v.corr=Math.round(((+v.corr||0)+dd)*100)/100;hSave();return renderU82()}
  if(HNUM[k]){let [mn,mx,st]=HNUM[k];if(k==='cratv'&&v.vel!=null)mx=Math.min(mx,+v.vel);if(k==='cratu'&&v.volt!=null)mx=Math.min(mx,+v.volt);const c=v[k]!=null&&v[k]!==''?+v[k]:(k==='caudal'?11:k==='stick'?12:k==='corr'?0:mn);v[k]=Math.round(Math.min(mx,Math.max(mn,c+d*st))*100)/100}
  else if(HOPT[k]){const o=optsOf(k);const j=o.findIndex(x=>String(x)===String(v[k]));v[k]=o[(j+d+o.length)%o.length]}
+ if(k==='vel'||k==='arco'||k==='sin')hSyncV(v);
  if(k==='spot'&&v.spot==='ON'&&v.gat==='4T'){v.spot='OFF';hSave();return u8Flash('Con gatillo 4T no se puede soldar por puntos (manual).')}
  hSave();renderU82()}
 const U8NOFOTO='Esta segunda fila de botones no sale en el manual ni en tus fotos. Mándame foto y la pongo. «1 2» vuelve a la primera fila.';
@@ -1211,14 +1212,14 @@ function u8Soft(j){const v=cur(),L=u8Lines(v),sel=L[u8.i]||{};
    if(j===1){if(r)return u8Flash('Las R son de referencia: cópiala a una posición tuya (COPIAR) y edita la copia.');if(!e)return u8Flash('Esa posición está vacía.');u8.edit=p;u8.s='ajuste';u8.i=0;u8.f2=false;return renderU82()}
   }return}
  if(j===4)go('menu')}
-function recall(p,e){const v=hv();for(const k of Object.keys(v))if(!['caudal','stick'].includes(k))delete v[k];Object.assign(v,JSON.parse(JSON.stringify(e.d)),{prog:e.n,pos:p});hSave();if(u8.s!=='rapido')u8.s='medida';u8.i=0;u8.f2=false;u8Flash('Recuperado: '+e.n)}
+function recall(p,e){const v=hv();for(const k of Object.keys(v))if(!['caudal','stick'].includes(k))delete v[k];Object.assign(v,JSON.parse(JSON.stringify(e.d)),{prog:e.n,pos:p});hSyncV(v);hSave();if(u8.s!=='rapido')u8.s='medida';u8.i=0;u8.f2=false;u8Flash('Recuperado: '+e.n)}
 function u8Enter(){const v=cur(),L=u8Lines(v),sel=L[u8.i]||{};
  if(u8.list){const {k}=u8.list,x=u8.list.o[u8.i];v[k]=k==='diam'?+x:x;u8.list=null;u8.i=u8.list0||0;if(k==='spot'&&v.spot==='ON'&&v.gat==='4T'){v.spot='OFF';hSave();return u8Flash('Con gatillo 4T no se puede soldar por puntos (manual).')}hSave();return renderU82()}
  if(sel.go){u8.s=sel.go;u8.i=0;return renderU82()}
  if(sel.k&&HOPT[sel.k]&&canEdit(sel)){const o=optsOf(sel.k);u8.list0=u8.i;u8.list={k:sel.k,o};u8.i=Math.max(0,o.findIndex(x=>String(x)===String(v[sel.k])));return renderU82()}
  if(sel.t)return u8Flash('Esta parte de la máquina no está copiada en la app (no cambia nada al soldar).');
  renderU82()}
-function u8Knob(d,which){const v=cur(),L=u8Lines(v),sel=L[u8.i]||{};if((u8.s==='medida'||u8.s==='rapido')&&which==='v'){u8.pop=Date.now();clearTimeout(u8.popT);u8.popT=setTimeout(()=>{u8.pop=0;try{renderU82()}catch(x){}},3000)}
+function u8Knob(d,which){const v=cur(),L=u8Lines(v),sel=L[u8.i]||{};if((u8.s==='medida'||u8.s==='rapido')&&(which==='v'||which==='w')){u8.pop=Date.now();clearTimeout(u8.popT);u8.popT=setTimeout(()=>{u8.pop=0;try{renderU82()}catch(x){}},3000)}
  if(u8.store){u8.store.p=Math.min(255,Math.max(1,u8.store.p+d));return renderU82()}
  if(u8.copy){u8.copy.p=Math.min(255,Math.max(1,u8.copy.p+d));return renderU82()}
  if(u8.list){u8.i=Math.min(L.length-1,Math.max(0,u8.i+d));return renderU82()}
@@ -1255,13 +1256,21 @@ const trSaveLocal=()=>{try{localStorage.setItem('wbTrab',JSON.stringify(TR))}cat
 function trPut(job){TR[job.id]=job;trSaveLocal();if(db){const p=db.doc('ajustes/trabajos');const fn=d=>{d=d&&typeof d==='object'?d:{};d.items=d.items||{};d.items[job.id]=job;return d};(p.apply?p.apply(fn):p.set(fn({items:TR}))).catch(()=>{})}}
 function trDel(id){delete TR[id];trSaveLocal();if(db){const p=db.doc('ajustes/trabajos');const fn=d=>{d=d&&typeof d==='object'?d:{};d.items=d.items||{};delete d.items[id];return d};(p.apply?p.apply(fn):p.set(fn({items:TR}))).catch(()=>{})}}
 // Datos de TU máquina (ventanita «CORRIENTE ~A» del U82 al girar #), programa JMR 37: pulsado, Fe ER70S 1,0 mm, Ar + 8 % CO₂
-const HDAT=[[4.7,95],[6.0,116],[6.1,117]];
-// Lo que tú has soldado de verdad (espesor en mm → velocidad de hilo que te funcionó)
-const HREAL={8:6.0};
-const hFit=(()=>{const n=HDAT.length,sx=HDAT.reduce((s,p)=>s+p[0],0),sy=HDAT.reduce((s,p)=>s+p[1],0),sxx=HDAT.reduce((s,p)=>s+p[0]*p[0],0),sxy=HDAT.reduce((s,p)=>s+p[0]*p[1],0);const m=(n*sxy-sx*sy)/(n*sxx-sx*sx);return {m,b:(sy-m*sx)/n,lo:Math.min(...HDAT.map(p=>p[0])),hi:Math.max(...HDAT.map(p=>p[0]))}})();
+// Datos de TU máquina, leídos de tu vídeo y tus fotos (programa JMR 37: pulsado, Fe ER70S 1,0 mm, Ar + 8 % CO₂).
+// [velocidad hilo m/min, corriente ~A de la ventanita, tensión con corrección +4,0 V]
+const HTAB=[[4.1,85,33.25],[4.7,95,33.5],[4.9,98,33.75],[5.0,100,33.75],[5.3,104,34],[5.9,114,34.25],[6.0,116,34.25],[6.1,117,34.25],[6.2,119,34.25],[6.3,120,34.25],[6.4,122,34.5],[6.7,127,34.5],[6.9,130,34.75],[7.2,135,34.75],[7.3,136,34.75],[7.5,140,35],[7.7,143,35],[7.9,146,35.25],[8.0,148,35.25],[8.1,149,35.25],[8.2,151,35.25],[8.3,152,35.25],[8.4,154,35.25],[8.5,156,35.5],[8.6,157,35.5],[8.7,159,35.5],[8.8,160,35.5],[8.9,162,35.5],[9.0,164,35.75],[9.1,165,35.75],[9.4,170,35.75],[9.5,172,36]];
+const HDAT=HTAB.map(r=>[r[0],r[1]]);
 const hMine=v=>v&&v.arco==='Pulsado'&&/ER70S/.test(v.hilo||'')&&/8%/.test(v.gas||'')&&+v.diam===1;
-const ampAt=vel=>Math.round(hFit.m*vel+hFit.b);const velFor=a=>Math.round((a-hFit.b)/hFit.m*10)/10;
+const hFit=(()=>{const n=HDAT.length,sx=HDAT.reduce((s,p)=>s+p[0],0),sy=HDAT.reduce((s,p)=>s+p[1],0),sxx=HDAT.reduce((s,p)=>s+p[0]*p[0],0),sxy=HDAT.reduce((s,p)=>s+p[0]*p[1],0);const m=(n*sxy-sx*sy)/(n*sxx-sx*sx);return {m,b:(sy-m*sx)/n,lo:HTAB[0][0],hi:HTAB[HTAB.length-1][0]}})();
+const hInt=(vel,col)=>{vel=+vel;if(!(vel>=hFit.lo-1e-9&&vel<=hFit.hi+1e-9))return null;for(let k=0;k<HTAB.length-1;k++){const a=HTAB[k],b=HTAB[k+1];if(vel>=a[0]-1e-9&&vel<=b[0]+1e-9){const f=b[0]===a[0]?0:(vel-a[0])/(b[0]-a[0]);return a[col]+f*(b[col]-a[col])}}return HTAB[HTAB.length-1][col]};
+const ampAt=vel=>{const a=hInt(vel,1);return a==null?null:Math.round(a)};
+const baseV=vel=>{const x=hInt(vel,2);return x==null?null:Math.round((x-4)*4)/4};// tensión con corrección 0, en pasos de 0,25
+const velFor=a=>{for(let k=0;k<HTAB.length-1;k++){const p=HTAB[k],q=HTAB[k+1];if(a>=p[1]&&a<=q[1]){const f=q[1]===p[1]?0:(a-p[1])/(q[1]-p[1]);return Math.round((p[0]+f*(q[0]-p[0]))*10)/10}}return Math.round((a-hFit.b)/hFit.m*10)/10};
 const inData=vel=>vel>=hFit.lo-0.05&&vel<=hFit.hi+0.05;
+// La máquina muestra la tensión cortando al primer decimal (34,25 → 34,2)
+const tr1=n=>(Math.floor(+n*10+1e-6)/10).toFixed(1).replace('.',',');
+const hSyn=v=>hMine(v)&&v.sin!=='OFF'&&baseV(v.vel)!=null;
+const hSyncV=v=>{if(hSyn(v)){v.volt=baseV(v.vel)+(+v.corr||0)}};
 function trProg(j){// parámetros programados para el trabajo
  const fe=j.mt==='fe',P=HPOS[j.pos]||HPOS.plano,mm=+String(j.mm).replace(',','.');
  const cv=hv();const o={arco:fe?(cv.arco||'Pulsado'):'Pulsado',hilo:j.hilo,gas:j.gas,diam:j.diam,corr:null,crater:'ON',hot:'OFF'};
@@ -1280,7 +1289,7 @@ function trProgHTML(j,o){const fe=j.mt==='fe';const P=HPOS[j.pos]||HPOS.plano;
  return `<div class="pgrid">
   ${row('Menú · Tipo de arco',o.arco,o.velSrc==='prev'?'El que usaste la última vez.':fe?'El que tienes puesto (tu programa).':'Pulsado en inox (recomendación de la app, ver tabla).')}
   ${row('Menú · Tipo de hilo',esc(o.hilo||'—'),'El tuyo')}${row('Menú · Gas',esc(o.gas||'—'),'El tuyo')}${row('Menú · Diámetro',o.diam?f1(o.diam)+' mm':'—','El tuyo')}
-  ${row('Velocidad de hilo (✱)',o.vel!=null?f1(o.vel)+' m/min':'—',o.velSrc==='prev'?`<b>La que te funcionó</b> en «${esc(o.prev.nombre||'trabajo anterior')}» (${new Date(o.prev.ts).toLocaleDateString('es-ES')}).`:o.velSrc==='real'?`<b>La que usaste tú</b> en ${String(mm0(j)).replace('.',',')} mm y te funcionó.`:o.velSrc==='mine'?'Aproximado con los datos de <b>tu máquina</b> (4,7 → 95 A, 6,0 → 116 A, 6,1 → 117 A).':o.velSrc==='aprox'?'<b>Aproximado</b> alargando la recta de tus datos (4,7 → 95 A, 6,0 → 116 A, 6,1 → 117 A); está fuera de lo medido, así que es poco fiable. Mira la ventanita «CORRIENTE ~A» al girar #.':o.velSrc==='floor'?`Empieza en lo que usaste en ${String(o.capE).replace('.',',')} mm y sube poco a poco mirando la ventanita «CORRIENTE ~A». Más allá no tengo datos tuyos para fiarme.`:o.velSrc==='cap'?`Aproximado: en ${String(o.capE).replace('.',',')} mm, que es más grueso, tú usaste esta velocidad y te funcionó, así que no paso de ahí. Ajusta con la probeta mirando la ventanita «CORRIENTE ~A».`:o.vel!=null?'<b>Calculado</b> con la regla de Miller (1,3 pulgadas por amperio para 1,0 mm). Ajusta hasta el amperaje objetivo.':'Sin regla: empieza con tus valores y mide.')}
+  ${row('Velocidad de hilo (✱)',o.vel!=null?f1(o.vel)+' m/min':'—',o.velSrc==='prev'?`<b>La que te funcionó</b> en «${esc(o.prev.nombre||'trabajo anterior')}» (${new Date(o.prev.ts).toLocaleDateString('es-ES')}).`:o.velSrc==='real'?`<b>La que usaste tú</b> en ${String(mm0(j)).replace('.',',')} mm y te funcionó.`:o.velSrc==='mine'?'Sacado de <b>tu máquina</b>: la tabla de tu vídeo (4,1 → 85 A … 9,5 → 172 A).':o.velSrc==='aprox'?'<b>Aproximado</b> alargando la tabla de tu vídeo (de 4,1 a 9,5 m/min); está fuera de lo medido, así que es poco fiable. Mira la ventanita «CORRIENTE ~A».':o.velSrc==='floor'?`Empieza en lo que usaste en ${String(o.capE).replace('.',',')} mm y sube poco a poco mirando la ventanita «CORRIENTE ~A». Más allá no tengo datos tuyos para fiarme.`:o.velSrc==='cap'?`Aproximado: en ${String(o.capE).replace('.',',')} mm, que es más grueso, tú usaste esta velocidad y te funcionó, así que no paso de ahí. Ajusta con la probeta mirando la ventanita «CORRIENTE ~A».`:o.vel!=null?'<b>Calculado</b> con la regla de Miller (1,3 pulgadas por amperio para 1,0 mm). Ajusta hasta el amperaje objetivo.':'Sin regla: empieza con tus valores y mide.')}
   ${(()=>{const ab=jAB(j);return ab[0]!==ab[1]?row('Dos espesores',mmS(ab[0])+' + '+mmS(ab[1])+' mm','La máquina se pone para la pieza gruesa (UNIMIG; soldadores en foros dicen lo mismo) y el arco va dirigido a la gruesa para no agujerear la fina. Truco de un soldador: mover el hilo en «J», con el lado largo sobre la gruesa. Otro soldador prefiere un valor intermedio entre los dos espesores: si la fina se te agujerea, baja un poco el hilo.'):''})()}
   ${row('Corrección de tensión (#)',o.corr!=null?(o.corr>0?'+':'')+f1(o.corr):'La tuya',o.corr!=null?'La que usaste la última vez.':'No la toco: con tu programa usas +4,0 y te funciona.')}
   ${row('Ajuste · Relleno de cráter',o.crater,'Evita poros y grietas al final (ESAB, Kemppi).')}${row('Ajuste · Arranque en caliente',o.hot,'En hierro e inox solo si el inicio queda frío (Kemppi, ESAB).')}
@@ -1389,7 +1398,7 @@ $('trab').addEventListener('input',e=>{const t=e.target;
 $('trab').addEventListener('change',e=>{const t=e.target,j=tu.d;if(t.dataset.tsel&&j){j[t.dataset.tsel]=t.dataset.tsel==='diam'?+t.value:t.value;$('tProg').innerHTML=trProgHTML(j,trProg(j))}});
 $('trab').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
  if(b.dataset.hq){const s=b.dataset.hq;let i=HQL.indexOf(+hq[s]);i=i<0?HQL.findIndex(x=>x>=hq[s]):i+(+b.dataset.d);hq[s]=HQL[Math.max(0,Math.min(HQL.length-1,i))];hqSave();return trRender()}
- if(b.dataset.tload){const o=trProg(trNew());const v=hv();for(const k of ['arco','hilo','gas','diam','crater','hot'])if(o[k]!=null)v[k]=o[k];if(o.vel!=null)v.vel=o.vel;if(o.corr!=null){const d=(+o.corr)-(+v.corr||0);v.corr=o.corr;if(v.volt!=null)v.volt=Math.round((+v.volt+d)*100)/100}G=null;u8.s='medida';u8.i=0;u8.list=null;u8.store=null;u8.copy=null;u8.edit=null;u8.ask=null;hSave();renderU82();u8Flash('Parámetros puestos en el panel. Pásalos a la máquina o usa la guía paso a paso.');setTimeout(()=>$('u82').scrollIntoView({behavior:'smooth',block:'start'}),50);return}
+ if(b.dataset.tload){const o=trProg(trNew());const v=hv();for(const k of ['arco','hilo','gas','diam','crater','hot'])if(o[k]!=null)v[k]=o[k];if(o.vel!=null)v.vel=o.vel;if(o.corr!=null){const d=(+o.corr)-(+v.corr||0);v.corr=o.corr;if(v.volt!=null)v.volt=Math.round((+v.volt+d)*100)/100}hSyncV(v);G=null;u8.s='medida';u8.i=0;u8.list=null;u8.store=null;u8.copy=null;u8.edit=null;u8.ask=null;hSave();renderU82();u8Flash('Parámetros puestos en el panel. Pásalos a la máquina o usa la guía paso a paso.');setTimeout(()=>$('u82').scrollIntoView({behavior:'smooth',block:'start'}),50);return}
  if(b.dataset.hqp){hq.pos=b.dataset.hqp;hqSave();return trRender()}
  if(b.dataset.hqall){hq.all=!hq.all;hqSave();return trRender()}
  if(b.dataset.tsavenow){tu.mode='run';tu.d=trNew();G=null;renderU82();return trRender()}
@@ -2029,7 +2038,7 @@ function goView(v){for(const x of document.querySelectorAll('nav button'))x.setA
   for(const x of document.querySelectorAll('.view'))x.classList.toggle('on',x.id==='v-'+v);window.scrollTo(0,0);if(v==='pla')renderPlanos()}
 
 /* Auto-actualizar */
-const APPV='20261201212611';
+const APPV='20261202202244';
 (function(){
   if(!GHMODE||location.protocol!=='https:')return;
   try{if(sessionStorage.getItem('wbUpdDone')===APPV){sessionStorage.removeItem('wbUpdDone');toast('✓ App actualizada')}}catch(x){}
