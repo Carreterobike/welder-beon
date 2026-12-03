@@ -2062,7 +2062,7 @@ function renderProc(){
   h+=ps.map((p,i)=>`<div class="card prstep"><div class="prh"><b class="prn">${i+1}</b><b>Paso ${i+1}</b>${ed?`<div class="prord"><button class="btn ghost" data-act="up" data-p="${i}" ${i?'':'disabled'} aria-label="Subir paso">↑</button><button class="btn ghost" data-act="dn" data-p="${i}" ${i<ps.length-1?'':'disabled'} aria-label="Bajar paso">↓</button><button class="btn ghost" data-act="pdel" data-p="${i}">Borrar</button></div>`:''}</div>`
     +(ed?`<textarea data-f="txt" data-p="${i}" rows="3" aria-label="Explicación del paso ${i+1}" placeholder="Qué hay que hacer en este paso">${esc(p.txt||'')}</textarea>`:(p.txt?`<p class="prt">${esc(p.txt)}</p>`:''))
     +((p.media||[]).length?`<div class="prmg">${p.media.map((m,mi)=>med(m,i,mi)).join('')}</div>`:'')
-    +(ed?`<label class="btn ghost prup">📷 + Foto, vídeo o 3D<input type="file" accept="image/*,video/*,.glb,model/gltf-binary" multiple data-up="${i}" hidden></label>`:'')+`</div>`).join('');
+    +(ed?`<label class="btn ghost prup">📷 + Foto o vídeo<input type="file" accept="image/*,video/*" multiple data-up="${i}" hidden></label> <label class="btn ghost prup">🧊 + 3D (GLB)<input type="file" data-up="${i}" hidden></label>`:'')+`</div>`).join('');
   if(ed)h+=`<button class="btn y" id="prPadd" data-act="padd">+ Añadir paso</button><div class="card"><button class="btn ghost" data-act="fdel">Borrar esta ficha</button></div>`;
   h+=`<p class="mut" id="prBusy" aria-live="polite"></p>`;
   $('prView').innerHTML=h;
@@ -2076,6 +2076,7 @@ function prDelMedia(m){try{if(m.t==='vid'){if(GH.videoDel)GH.videoDel(m.id,m.par
 async function prUpload(pi,files){
   const id=prOpen;const out=[];prBusyN++;const P0=prDoc();const stepId=P0&&((P0.data().pasos||[])[pi]||{}).id;
   try{for(let k=0;k<files.length;k++){const f=files[k],tag=files.length>1?` (${k+1} de ${files.length})`:'';
+    if(/\.zip$/i.test(f.name)){prSay('Es un .zip: ábrelo con doble clic en el Mac y sube el archivo .glb que hay dentro.');continue}
     if(/\.(usdz|gltf|obj|stl|ply|fbx)$/i.test(f.name)){prSay('Ese formato 3D no se puede ver aquí. En la app del escáner, exporta en GLB.');continue}
     if(/\.glb$/i.test(f.name)||f.type==='model/gltf-binary'){
       if(!GH.cfg||!GH.videoUp){prSay('Los modelos 3D solo se pueden subir con la sincronización conectada.');continue}
@@ -2087,6 +2088,7 @@ async function prUpload(pi,files){
       if(f.size>400e6){prSay('Ese vídeo pesa '+prMB(f.size)+'. Máximo 400 MB: recórtalo en el móvil.');continue}
       const r=await GH.videoUp(f,(i,n)=>prSay(`Subiendo vídeo${tag}… ${Math.round(i/n*100)} %`));
       out.push({id:r.id,t:'vid',parts:r.parts,mime:f.type||'video/mp4',size:f.size});
+    }else if(!/^image\//.test(f.type)&&!/\.(jpe?g|png|heic|heif|webp|gif)$/i.test(f.name)){prSay('«'+f.name+'» no es una foto, un vídeo ni un 3D en GLB.');continue
     }else{prSay(`Subiendo foto${tag}…`);const a=await assets.upload(f,{max:2000});out.push({id:a.id,t:'img'})}
   }}catch(x){prSay('No se ha podido subir: '+(x&&x.message||x))}
   prBusyN--;
@@ -2205,7 +2207,7 @@ function goView(v){for(const x of document.querySelectorAll('nav button'))x.setA
   for(const x of document.querySelectorAll('.view'))x.classList.toggle('on',x.id==='v-'+v);window.scrollTo(0,0);if(v==='pla')renderPlanos();if(v==='pro')renderProc()}
 
 /* Auto-actualizar */
-const APPV='20261203203659';
+const APPV='20261203211158';
 (function(){
   if(!GHMODE||location.protocol!=='https:')return;
   try{if(sessionStorage.getItem('wbUpdDone')===APPV){sessionStorage.removeItem('wbUpdDone');toast('✓ App actualizada')}}catch(x){}
