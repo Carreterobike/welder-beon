@@ -283,7 +283,13 @@ input,textarea,select{background:var(--card2);color:var(--ink);border-color:var(
 #prBig .bgtop{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:calc(8px + env(safe-area-inset-top)) 12px 8px;color:#fff;font:600 16px Barlow,sans-serif}
 #prBig .bgc{flex:1;display:flex;align-items:center;justify-content:center;min-height:0;padding:0 6px;color:#ddd}
 #prBig img,#prBig video{max-width:100%;max-height:100%;object-fit:contain}
-#prBig .bgc{position:relative}#prBig model-viewer{width:100%;height:100%;background:#1a1b1f;border-radius:10px;--poster-color:transparent}#prBig .bghint{position:absolute;left:0;right:0;bottom:8px;margin:0;text-align:center;color:#bbb;font-size:13px;pointer-events:none}
+#prBig .bgc{position:relative}
+#prBig .hs{width:30px;height:30px;min-width:0;min-height:0;border-radius:50%;border:2px solid #111;background:var(--y);color:#111;font:700 14px Barlow,sans-serif;padding:0;box-shadow:0 2px 8px #000a}
+#prBig .hs.on{background:#fff;outline:3px solid var(--y)}#prBig .hs:not([data-visible]):not(.on){opacity:.45}
+#pr3p{padding:8px 12px 0;color:#fff;max-height:42vh;overflow:auto}#pr3p p{margin:2px 0 6px;white-space:pre-wrap}#pr3p .p3h{color:#aaa;font-size:13px;text-align:center}
+#pr3p textarea{width:100%;box-sizing:border-box;margin:6px 0 0;background:#1d1d1d;color:#fff;border:1px solid #555;min-height:70px}
+.pr3b{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:6px}#prBig .pr3b button.y{background:var(--y);color:#111;border-color:var(--y)}
+#prBig .bgc.picking model-viewer{outline:3px dashed var(--y);outline-offset:-3px}#prBig model-viewer{width:100%;height:100%;background:#1a1b1f;border-radius:10px;--poster-color:transparent}#prBig .bghint{position:absolute;left:0;right:0;bottom:8px;margin:0;text-align:center;color:#bbb;font-size:13px;pointer-events:none}
 #prBig .bgnav{display:flex;gap:10px;justify-content:center;padding:8px 8px calc(12px + env(safe-area-inset-bottom))}
 #prBig button{min-height:46px;min-width:64px;border-radius:10px;border:1px solid #555;background:#1d1d1d;color:#fff;font:600 16px Barlow,sans-serif;cursor:pointer}
 #prBig button:disabled{opacity:.35}
@@ -2097,6 +2103,23 @@ async function prUpload(pi,files){
   const sid=stepId;
   try{await prApply(id,d=>{let st=d.pasos.find(x=>x&&x.id===sid)||d.pasos[pi];if(!st){st={id:'p'+Date.now().toString(36),txt:'',media:[]};d.pasos.push(st)}(st.media=st.media||[]).push(...out)});prSay(out.length===1?'Añadido.':`Añadidos ${out.length}.`);if(prTyping())document.activeElement.blur();setTimeout(()=>{if($('prBusy')&&/^Añadid/.test($('prBusy').textContent))prSay('')},2500)}catch(x){prSay('No se ha podido guardar: '+(x&&x.message||x))}
 }
+let pr3={key:null,mode:false,sel:null,edit:null};
+function pr3Media(){const P=prDoc();const st=P&&prBigS&&(P.data().pasos||[])[prBigS.p];return{st,m:st&&(st.media||[])[prBigS.m]}}
+function pr3Render(){
+  const c=$('prBc'),pn=$('pr3p');const mv=c&&c.querySelector('model-viewer');if(!mv||!pn)return;const{m}=pr3Media();if(!m)return;const pts=m.pts||[];
+  for(const h of [...mv.querySelectorAll('.hs')])h.remove();
+  pts.forEach((p,i)=>{const b=document.createElement('button');b.type='button';b.className='hs'+(pr3.sel===p.id?' on':'');b.slot='hotspot-'+p.id;b.dataset.position=p.pos;b.dataset.normal=p.nor;b.dataset.visibilityAttribute='visible';b.dataset.hs=p.id;b.textContent=i+1;b.setAttribute('aria-label','Punto '+(i+1));mv.appendChild(b)});
+  if(pr3.edit&&!pr3.edit.id){const b=document.createElement('button');b.type='button';b.className='hs on';b.slot='hotspot-nuevo';b.dataset.position=pr3.edit.pos;b.dataset.normal=pr3.edit.nor;b.textContent='+';mv.appendChild(b)}
+  let h='';
+  if(pr3.edit)h=`<b>${pr3.edit.id?'Editar punto':'Punto nuevo'}</b><textarea id="pr3t" rows="3" placeholder="Explicación de esta zona: qué hacer, qué vigilar…">${esc(pr3.edit.txt||'')}</textarea><div class="pr3b"><button data-p3="save" class="y">Guardar</button><button data-p3="cancel">Cancelar</button></div>`;
+  else if(pr3.mode)h='<b>Toca en la pieza donde quieres el punto</b><div class="pr3b"><button data-p3="cancel">Cancelar</button></div>';
+  else{const k=pts.findIndex(p=>p.id===pr3.sel);
+    if(k>=0)h=`<b>Punto ${k+1}</b><p>${esc(pts[k].txt||'(sin explicación)')}</p><div class="pr3b"><button data-p3="prev" ${k?'':'disabled'} aria-label="Punto anterior">‹</button><button data-p3="next" ${k<pts.length-1?'':'disabled'} aria-label="Punto siguiente">›</button><button data-p3="ed">Editar</button><button data-p3="del">Borrar</button><button data-p3="close" aria-label="Cerrar punto">✕</button></div>`;
+    else h=`<p class="p3h">1 dedo: girar · 2 dedos: acercar y mover${pts.length?' · toca un número para ver su explicación':''}</p><div class="pr3b"><button data-p3="add" class="y">+ Marcar punto</button>${pts.length?`<button data-p3="first">Ver puntos (${pts.length})</button>`:''}</div>`}
+  pn.innerHTML=h;c.classList.toggle('picking',!!pr3.mode);
+}
+function pr3Save(fn){const{st,m}=pr3Media();if(!st||!m)return Promise.resolve();const sid=st.id,mid=m.id;
+  return prApply(prOpen,d=>{const S=d.pasos.find(x=>x&&x.id===sid);const M=S&&(S.media||[]).find(x=>x.id===mid);if(M){M.pts=M.pts||[];fn(M.pts)}})}
 let prMVp=null;function prLoadMV(){if(customElements.get('model-viewer'))return Promise.resolve();
   if(!prMVp)prMVp=new Promise((ok,ko)=>{const sc=document.createElement('script');sc.type='module';sc.src='https://cdn.jsdelivr.net/npm/@google/model-viewer@4.4.0/dist/model-viewer.min.js';sc.onerror=()=>{prMVp=null;ko(new Error('No se ha podido cargar el visor 3D (¿sin internet?)'))};document.head.appendChild(sc);customElements.whenDefined('model-viewer').then(ok)});
   return prMVp}
@@ -2104,15 +2127,20 @@ function prBigShow(){
   const b=$('prBig');if(!prBigS){b.hidden=true;b.innerHTML='';document.body.style.overflow='';return}
   const P=prDoc();const L=P&&((P.data().pasos||[])[prBigS.p]||{}).media||[];const m=L[prBigS.m];if(!m){prBigS=null;return prBigShow()}
   b.hidden=false;document.body.style.overflow='hidden';
-  b.innerHTML=`<div class="bgtop"><span>Paso ${prBigS.p+1} · ${prBigS.m+1} de ${L.length}</span><button data-bg="x" aria-label="Cerrar">✕ Cerrar</button></div><div class="bgc" id="prBc">Cargando…</div><div class="bgnav"><button data-bg="-1" ${prBigS.m?'':'disabled'} aria-label="Anterior">‹</button><button data-bg="1" ${prBigS.m<L.length-1?'':'disabled'} aria-label="Siguiente">›</button></div>`;
-  const s=prBigS,c=$('prBc');
+  b.innerHTML=`<div class="bgtop"><span>Paso ${prBigS.p+1} · ${prBigS.m+1} de ${L.length}</span><button data-bg="x" aria-label="Cerrar">✕ Cerrar</button></div><div class="bgc" id="prBc">Cargando…</div>${m.t==='3d'?'<div id="pr3p"></div>':''}<div class="bgnav"><button data-bg="-1" ${prBigS.m?'':'disabled'} aria-label="Anterior">‹</button><button data-bg="1" ${prBigS.m<L.length-1?'':'disabled'} aria-label="Siguiente">›</button></div>`;
+  const s=prBigS,c=$('prBc');if(pr3.key!==m.id)pr3={key:m.id,mode:false,sel:null,edit:null};
   if(m.t==='img'){imgSrc(m.id).then(u=>{if(prBigS!==s)return;c.innerHTML=u?'<img alt="">':'No se ha podido cargar la foto.';if(u)c.firstChild.src=u})}
   else if(m.t==='3d')GH.videoGet(m.id,m.parts,(i,n)=>{if(prBigS===s)c.textContent=`Cargando 3D… ${Math.round(i/n*100)} %`}).then(async bs=>{
       await prLoadMV();if(prBigS!==s)return;
       const mv=document.createElement('model-viewer');mv.setAttribute('camera-controls','');mv.setAttribute('touch-action','none');mv.setAttribute('shadow-intensity','1');mv.setAttribute('exposure','1');mv.setAttribute('interaction-prompt','none');mv.setAttribute('alt','Modelo 3D');
       mv.addEventListener('error',()=>{c.textContent='No se ha podido abrir este modelo 3D.'});
       mv.src=URL.createObjectURL(new Blob(bs,{type:'model/gltf-binary'}));c.innerHTML='';c.appendChild(mv);
-      const h=document.createElement('p');h.className='bghint';h.textContent='1 dedo: girar · 2 dedos: acercar y mover';c.appendChild(h)
+      let dn=null;mv.addEventListener('pointerdown',e=>{dn={x:e.clientX,y:e.clientY}});
+      mv.addEventListener('pointerup',e=>{if(!dn||!pr3.mode)return;const far=Math.hypot(e.clientX-dn.x,e.clientY-dn.y)>8;dn=null;if(far)return;
+        let hit=null;try{hit=mv.positionAndNormalFromPoint(e.clientX,e.clientY)}catch(x){}
+        if(!hit){const q=$('pr3p').querySelector('b');if(q)q.textContent='Toca encima de la pieza, no en el fondo';return}
+        const v=o=>`${o.x}m ${o.y}m ${o.z}m`;pr3.mode=false;pr3.edit={pos:v(hit.position),nor:v(hit.normal),txt:''};pr3Render();setTimeout(()=>{const t=$('pr3t');if(t)t.focus()},50)});
+      pr3Render()
     }).catch(x=>{if(prBigS===s)c.textContent=x&&x.message||'No se ha podido cargar el modelo 3D.'});
   else GH.videoGet(m.id,m.parts,(i,n)=>{if(prBigS===s)c.textContent=`Cargando vídeo… ${Math.round(i/n*100)} %`}).then(bs=>{if(prBigS!==s)return;
     const v=document.createElement('video');v.controls=true;v.playsInline=true;v.setAttribute('playsinline','');let tried=false;
@@ -2149,8 +2177,23 @@ function procInit(){
     else if(f==='nombre'){const n=v.trim().slice(0,80);if(n)prUpdate(d=>{d.nombre=n})}
     else if(f==='desc')prUpdate(d=>{d.desc=v})});
   V.addEventListener('focusout',()=>{setTimeout(()=>{if(prPend&&!prTyping())renderProc()},50)});
-  $('prBig').addEventListener('click',e=>{const b=e.target.closest('[data-bg]');if(!b)return;if(b.dataset.bg==='x')prBigS=null;else prBigS={p:prBigS.p,m:prBigS.m+(+b.dataset.bg)};prBigShow()});
-  document.addEventListener('keydown',e=>{if(!prBigS)return;if(e.key==='Escape'){prBigS=null;prBigShow()}else if(e.key==='ArrowRight'||e.key==='ArrowLeft'){const b=$('prBig').querySelector(`[data-bg="${e.key==='ArrowRight'?1:-1}"]`);if(b&&!b.disabled)b.click()}});
+  $('prBig').addEventListener('click',e=>{
+    const hs=e.target.closest('.hs[data-hs]');if(hs&&!pr3.mode&&!pr3.edit){pr3.sel=hs.dataset.hs;pr3Render();return}
+    const q=e.target.closest('[data-p3]');if(q&&!q.disabled){const a=q.dataset.p3,{m}=pr3Media(),pts=(m&&m.pts)||[],k=pts.findIndex(p=>p.id===pr3.sel);
+      if(a==='add'){pr3.mode=true;pr3.sel=null}
+      else if(a==='cancel'){pr3.mode=false;pr3.edit=null}
+      else if(a==='close')pr3.sel=null;
+      else if(a==='first')pr3.sel=pts[0]&&pts[0].id;
+      else if(a==='prev'&&k>0)pr3.sel=pts[k-1].id;
+      else if(a==='next'&&k<pts.length-1)pr3.sel=pts[k+1].id;
+      else if(a==='ed'&&k>=0)pr3.edit={id:pts[k].id,txt:pts[k].txt||''};
+      else if(a==='del'&&k>=0){if(q.dataset.s!=='1'){q.dataset.s='1';q.textContent='¿Seguro? Pulsa otra vez';return}
+        const id=pts[k].id;pr3.sel=null;pr3Save(P=>{const i=P.findIndex(x=>x.id===id);if(i>=0)P.splice(i,1)}).then(pr3Render).catch(x=>toastMsg('No se ha podido borrar'));}
+      else if(a==='save'){const ed=pr3.edit;if(!ed)return;const txt=($('pr3t')||{}).value||'';const nid=ed.id||('h'+Date.now().toString(36));q.disabled=true;q.textContent='Guardando…';
+        pr3Save(P=>{if(ed.id){const p=P.find(x=>x.id===ed.id);if(p)p.txt=txt.trim()}else P.push({id:nid,pos:ed.pos,nor:ed.nor,txt:txt.trim()})}).then(()=>{pr3.edit=null;pr3.sel=nid;pr3Render()}).catch(()=>{q.disabled=false;q.textContent='Guardar';toastMsg('No se ha podido guardar el punto')});return}
+      pr3Render();return}
+    const b=e.target.closest('[data-bg]');if(!b)return;if(b.dataset.bg==='x')prBigS=null;else prBigS={p:prBigS.p,m:prBigS.m+(+b.dataset.bg)};prBigShow()});
+  document.addEventListener('keydown',e=>{if(!prBigS)return;if(e.target&&e.target.matches&&e.target.matches('textarea,input'))return;if(e.key==='Escape'){prBigS=null;prBigShow()}else if(e.key==='ArrowRight'||e.key==='ArrowLeft'){const b=$('prBig').querySelector(`[data-bg="${e.key==='ArrowRight'?1:-1}"]`);if(b&&!b.disabled)b.click()}});
 }
 function planosInit(){
   $('plFile').addEventListener('change',async e=>{
@@ -2208,7 +2251,7 @@ function goView(v){for(const x of document.querySelectorAll('nav button'))x.setA
   for(const x of document.querySelectorAll('.view'))x.classList.toggle('on',x.id==='v-'+v);window.scrollTo(0,0);if(v==='pla')renderPlanos();if(v==='pro')renderProc()}
 
 /* Auto-actualizar */
-const APPV='20261203212226';
+const APPV='20261203212834';
 (function(){
   if(!GHMODE||location.protocol!=='https:')return;
   try{if(sessionStorage.getItem('wbUpdDone')===APPV){sessionStorage.removeItem('wbUpdDone');toast('✓ App actualizada')}}catch(x){}
