@@ -2037,7 +2037,7 @@ let procs=[],prOpen=null,prEd=false,prPend=false,prBusyN=0,prBigS=null;
 const prDoc=()=>procs.find(x=>x.id===prOpen);
 const prMB=b=>b>=1e6?(b/1e6).toFixed(b>=1e7?0:1).replace('.',',')+' MB':Math.max(1,Math.round(b/1e3))+' kB';
 const prCover=d=>{for(const p of d.pasos||[])for(const m of p.media||[])if(m.t==='img')return m.id;return null};
-function prTyping(){const ae=document.activeElement;return !!(ae&&$('prView')&&$('prView').contains(ae)&&ae.matches('input,textarea'))}
+function prTyping(){const ae=document.activeElement;return !!(ae&&$('prView')&&$('prView').contains(ae)&&ae.matches('textarea,input:not([type=file])'))}
 function renderProc(){
   if(!$('prList'))return;
   if(!db){$('prMsg').textContent=GHMODE?'Conecta la sincronización en ⚙️ Ajustes para guardar procesos.':'El guardado no está disponible en esta vista.';$('prList').innerHTML='';$('prView').hidden=true;$('prHome').hidden=false;return}
@@ -2208,7 +2208,7 @@ function goView(v){for(const x of document.querySelectorAll('nav button'))x.setA
   for(const x of document.querySelectorAll('.view'))x.classList.toggle('on',x.id==='v-'+v);window.scrollTo(0,0);if(v==='pla')renderPlanos();if(v==='pro')renderProc()}
 
 /* Auto-actualizar */
-const APPV='20261203211456';
+const APPV='20261203212226';
 (function(){
   if(!GHMODE||location.protocol!=='https:')return;
   try{if(sessionStorage.getItem('wbUpdDone')===APPV){sessionStorage.removeItem('wbUpdDone');toast('✓ App actualizada')}}catch(x){}
