@@ -282,6 +282,7 @@ input,textarea,select{background:var(--card2);color:var(--ink);border-color:var(
 #prBig .bgtop{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:calc(8px + env(safe-area-inset-top)) 12px 8px;color:#fff;font:600 16px Barlow,sans-serif}
 #prBig .bgc{flex:1;display:flex;align-items:center;justify-content:center;min-height:0;padding:0 6px;color:#ddd}
 #prBig img,#prBig video{max-width:100%;max-height:100%;object-fit:contain}
+#prBig .bgc{position:relative}#prBig model-viewer{width:100%;height:100%;background:#1a1b1f;border-radius:10px;--poster-color:transparent}#prBig .bghint{position:absolute;left:0;right:0;bottom:8px;margin:0;text-align:center;color:#bbb;font-size:13px;pointer-events:none}
 #prBig .bgnav{display:flex;gap:10px;justify-content:center;padding:8px 8px calc(12px + env(safe-area-inset-bottom))}
 #prBig button{min-height:46px;min-width:64px;border-radius:10px;border:1px solid #555;background:#1d1d1d;color:#fff;font:600 16px Barlow,sans-serif;cursor:pointer}
 #prBig button:disabled{opacity:.35}
@@ -2051,6 +2052,7 @@ function renderProc(){
   }
   const d=P.data(),ps=d.pasos||[],ed=prEd;
   const med=(m,pi,mi)=>{const del=ed?`<button class="prx" data-act="mdel" data-p="${pi}" data-m="${mi}" aria-label="Quitar">✕</button>`:'';
+    if(m.t==='3d')return `<div class="prm vid m3d"><button class="prmb" data-act="open" data-p="${pi}" data-m="${mi}" aria-label="Ver modelo 3D"><span class="prplay">🧊</span><small>3D · ${prMB(m.size||0)}</small></button>${del}</div>`;
     if(m.t==='vid')return `<div class="prm vid"><button class="prmb" data-act="open" data-p="${pi}" data-m="${mi}" aria-label="Ver vídeo"><span class="prplay">▶</span><small>Vídeo · ${prMB(m.size||0)}</small></button>${del}</div>`;
     return `<div class="prm"><button class="prmb" data-act="open" data-p="${pi}" data-m="${mi}" aria-label="Ver foto"><img data-pid="${esc(m.id)}" alt=""></button>${del}</div>`};
   let h=`<div class="pltop"><button class="btn ghost" data-act="back">‹ Procesos</button><h2>${esc(d.nombre||'Ficha')}</h2><button class="btn ${ed?'y':'ghost'}" data-act="edit">${ed?'✓ Listo':'✎ Editar'}</button></div>`;
@@ -2060,7 +2062,7 @@ function renderProc(){
   h+=ps.map((p,i)=>`<div class="card prstep"><div class="prh"><b class="prn">${i+1}</b><b>Paso ${i+1}</b>${ed?`<div class="prord"><button class="btn ghost" data-act="up" data-p="${i}" ${i?'':'disabled'} aria-label="Subir paso">↑</button><button class="btn ghost" data-act="dn" data-p="${i}" ${i<ps.length-1?'':'disabled'} aria-label="Bajar paso">↓</button><button class="btn ghost" data-act="pdel" data-p="${i}">Borrar</button></div>`:''}</div>`
     +(ed?`<textarea data-f="txt" data-p="${i}" rows="3" aria-label="Explicación del paso ${i+1}" placeholder="Qué hay que hacer en este paso">${esc(p.txt||'')}</textarea>`:(p.txt?`<p class="prt">${esc(p.txt)}</p>`:''))
     +((p.media||[]).length?`<div class="prmg">${p.media.map((m,mi)=>med(m,i,mi)).join('')}</div>`:'')
-    +(ed?`<label class="btn ghost prup">📷 + Foto o vídeo<input type="file" accept="image/*,video/*" multiple data-up="${i}" hidden></label>`:'')+`</div>`).join('');
+    +(ed?`<label class="btn ghost prup">📷 + Foto, vídeo o 3D<input type="file" accept="image/*,video/*,.glb,model/gltf-binary" multiple data-up="${i}" hidden></label>`:'')+`</div>`).join('');
   if(ed)h+=`<button class="btn y" id="prPadd" data-act="padd">+ Añadir paso</button><div class="card"><button class="btn ghost" data-act="fdel">Borrar esta ficha</button></div>`;
   h+=`<p class="mut" id="prBusy" aria-live="polite"></p>`;
   $('prView').innerHTML=h;
@@ -2074,7 +2076,13 @@ function prDelMedia(m){try{if(m.t==='vid'){if(GH.videoDel)GH.videoDel(m.id,m.par
 async function prUpload(pi,files){
   const id=prOpen;const out=[];prBusyN++;const P0=prDoc();const stepId=P0&&((P0.data().pasos||[])[pi]||{}).id;
   try{for(let k=0;k<files.length;k++){const f=files[k],tag=files.length>1?` (${k+1} de ${files.length})`:'';
-    if(/^video\//.test(f.type)||/\.(mov|mp4|m4v)$/i.test(f.name)){
+    if(/\.(usdz|gltf|obj|stl|ply|fbx)$/i.test(f.name)){prSay('Ese formato 3D no se puede ver aquí. En la app del escáner, exporta en GLB.');continue}
+    if(/\.glb$/i.test(f.name)||f.type==='model/gltf-binary'){
+      if(!GH.cfg||!GH.videoUp){prSay('Los modelos 3D solo se pueden subir con la sincronización conectada.');continue}
+      if(f.size>400e6){prSay('Ese 3D pesa '+prMB(f.size)+'. Máximo 400 MB.');continue}
+      const r=await GH.videoUp(f,(i,n)=>prSay(`Subiendo 3D${tag}… ${Math.round(i/n*100)} %`));
+      out.push({id:r.id,t:'3d',parts:r.parts,mime:'model/gltf-binary',size:f.size});
+    }else if(/^video\//.test(f.type)||/\.(mov|mp4|m4v)$/i.test(f.name)){
       if(!GH.cfg||!GH.videoUp){prSay('Los vídeos solo se pueden subir con la sincronización conectada.');continue}
       if(f.size>400e6){prSay('Ese vídeo pesa '+prMB(f.size)+'. Máximo 400 MB: recórtalo en el móvil.');continue}
       const r=await GH.videoUp(f,(i,n)=>prSay(`Subiendo vídeo${tag}… ${Math.round(i/n*100)} %`));
@@ -2086,6 +2094,9 @@ async function prUpload(pi,files){
   const sid=stepId;
   try{await prApply(id,d=>{let st=d.pasos.find(x=>x&&x.id===sid)||d.pasos[pi];if(!st){st={id:'p'+Date.now().toString(36),txt:'',media:[]};d.pasos.push(st)}(st.media=st.media||[]).push(...out)});prSay(out.length===1?'Añadido.':`Añadidos ${out.length}.`);if(prTyping())document.activeElement.blur();setTimeout(()=>{if($('prBusy')&&/^Añadid/.test($('prBusy').textContent))prSay('')},2500)}catch(x){prSay('No se ha podido guardar: '+(x&&x.message||x))}
 }
+let prMVp=null;function prLoadMV(){if(customElements.get('model-viewer'))return Promise.resolve();
+  if(!prMVp)prMVp=new Promise((ok,ko)=>{const sc=document.createElement('script');sc.type='module';sc.src='https://cdn.jsdelivr.net/npm/@google/model-viewer@4.4.0/dist/model-viewer.min.js';sc.onerror=()=>{prMVp=null;ko(new Error('No se ha podido cargar el visor 3D (¿sin internet?)'))};document.head.appendChild(sc);customElements.whenDefined('model-viewer').then(ok)});
+  return prMVp}
 function prBigShow(){
   const b=$('prBig');if(!prBigS){b.hidden=true;b.innerHTML='';document.body.style.overflow='';return}
   const P=prDoc();const L=P&&((P.data().pasos||[])[prBigS.p]||{}).media||[];const m=L[prBigS.m];if(!m){prBigS=null;return prBigShow()}
@@ -2093,6 +2104,13 @@ function prBigShow(){
   b.innerHTML=`<div class="bgtop"><span>Paso ${prBigS.p+1} · ${prBigS.m+1} de ${L.length}</span><button data-bg="x" aria-label="Cerrar">✕ Cerrar</button></div><div class="bgc" id="prBc">Cargando…</div><div class="bgnav"><button data-bg="-1" ${prBigS.m?'':'disabled'} aria-label="Anterior">‹</button><button data-bg="1" ${prBigS.m<L.length-1?'':'disabled'} aria-label="Siguiente">›</button></div>`;
   const s=prBigS,c=$('prBc');
   if(m.t==='img'){imgSrc(m.id).then(u=>{if(prBigS!==s)return;c.innerHTML=u?'<img alt="">':'No se ha podido cargar la foto.';if(u)c.firstChild.src=u})}
+  else if(m.t==='3d')GH.videoGet(m.id,m.parts,(i,n)=>{if(prBigS===s)c.textContent=`Cargando 3D… ${Math.round(i/n*100)} %`}).then(async bs=>{
+      await prLoadMV();if(prBigS!==s)return;
+      const mv=document.createElement('model-viewer');mv.setAttribute('camera-controls','');mv.setAttribute('touch-action','none');mv.setAttribute('shadow-intensity','1');mv.setAttribute('exposure','1');mv.setAttribute('interaction-prompt','none');mv.setAttribute('alt','Modelo 3D');
+      mv.addEventListener('error',()=>{c.textContent='No se ha podido abrir este modelo 3D.'});
+      mv.src=URL.createObjectURL(new Blob(bs,{type:'model/gltf-binary'}));c.innerHTML='';c.appendChild(mv);
+      const h=document.createElement('p');h.className='bghint';h.textContent='1 dedo: girar · 2 dedos: acercar y mover';c.appendChild(h)
+    }).catch(x=>{if(prBigS===s)c.textContent=x&&x.message||'No se ha podido cargar el modelo 3D.'});
   else GH.videoGet(m.id,m.parts,(i,n)=>{if(prBigS===s)c.textContent=`Cargando vídeo… ${Math.round(i/n*100)} %`}).then(bs=>{if(prBigS!==s)return;
     const v=document.createElement('video');v.controls=true;v.playsInline=true;v.setAttribute('playsinline','');let tried=false;
     const set=t=>{if(v.src)URL.revokeObjectURL(v.src);v.src=URL.createObjectURL(new Blob(bs,{type:t}))};
@@ -2187,7 +2205,7 @@ function goView(v){for(const x of document.querySelectorAll('nav button'))x.setA
   for(const x of document.querySelectorAll('.view'))x.classList.toggle('on',x.id==='v-'+v);window.scrollTo(0,0);if(v==='pla')renderPlanos();if(v==='pro')renderProc()}
 
 /* Auto-actualizar */
-const APPV='20261203195848';
+const APPV='20261203203659';
 (function(){
   if(!GHMODE||location.protocol!=='https:')return;
   try{if(sessionStorage.getItem('wbUpdDone')===APPV){sessionStorage.removeItem('wbUpdDone');toast('✓ App actualizada')}}catch(x){}
