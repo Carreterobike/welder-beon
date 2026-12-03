@@ -278,6 +278,7 @@ input,textarea,select{background:var(--card2);color:var(--ink);border-color:var(
 .prx{position:absolute;top:4px;right:4px;width:32px;height:32px;border-radius:50%;border:0;background:#000c;color:#fff;font-size:15px;cursor:pointer}
 .prup{display:inline-flex!important;align-items:center;margin:4px 0 0!important;flex:0 0 auto!important}
 #prPadd{width:100%;margin:0 0 12px}
+#prBusy:not(:empty){position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));background:#2b2d33;color:#fff;border:1px solid var(--y);padding:10px 16px;border-radius:12px;z-index:30;max-width:92%;font:600 15px Barlow,sans-serif;box-shadow:0 10px 30px -8px #000;text-align:center}
 #prBig{position:fixed;inset:0;z-index:60;background:#000;display:flex;flex-direction:column}
 #prBig .bgtop{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:calc(8px + env(safe-area-inset-top)) 12px 8px;color:#fff;font:600 16px Barlow,sans-serif}
 #prBig .bgc{flex:1;display:flex;align-items:center;justify-content:center;min-height:0;padding:0 6px;color:#ddd}
@@ -2207,7 +2208,7 @@ function goView(v){for(const x of document.querySelectorAll('nav button'))x.setA
   for(const x of document.querySelectorAll('.view'))x.classList.toggle('on',x.id==='v-'+v);window.scrollTo(0,0);if(v==='pla')renderPlanos();if(v==='pro')renderProc()}
 
 /* Auto-actualizar */
-const APPV='20261203211158';
+const APPV='20261203211456';
 (function(){
   if(!GHMODE||location.protocol!=='https:')return;
   try{if(sessionStorage.getItem('wbUpdDone')===APPV){sessionStorage.removeItem('wbUpdDone');toast('✓ App actualizada')}}catch(x){}
