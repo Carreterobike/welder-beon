@@ -1215,7 +1215,7 @@ function renderU82(){const v=cur(),M=mt==='inox'?'inox':'fe';{const had=!!(HV.me
    <div class="u8info">${u8GuideHTML()}${u8.flash?`<div class="u8msg">${u8.flash}</div>`:''}${info||'Mueve la rueda LÍNEA para marcar una línea; aquí verás qué es.'}${ed}</div>
    <p class="note">Funciona como la máquina: la tecla de las ventanitas (MENU) te lleva siempre al menú principal; S1–S5 hacen lo que pone encima en la pantalla y «1 2» enseña la segunda fila de botones. La rueda de la izquierda mueve la línea marcada; ↵ (ENTER) entra en una línea o abre su lista de opciones (eliges con la rueda y ↵ otra vez). Las ruedas de la derecha cambian valores: # la tensión y ✱ la velocidad de hilo. Tus valores: MEMORIA → marca la memoria → «1 2» → EDITAR. Lo que cambias se guarda solo y se sincroniza entre Mac y móvil. Los nombres que no salen en tus fotos están traducidos del manual en inglés; «—» es un dato que todavía no tengo.</p>
    <div id="hRec">${U82_SRC}</div>`);
- u8Scroll();u8Guide();try{const ae=document.activeElement;if(!(ae&&$('trab').contains(ae)&&ae.matches('input,select')))trRender()}catch(x){}
+ u8Scroll();u8Guide();try{const ae=document.activeElement;if(!(ae&&$('trab').contains(ae)&&ae.matches('input,select')))trRender()}catch(x){const t=$('trab');if(t)t.innerHTML='<p class="ko">No se ha podido mostrar «¿Qué vas a soldar?»: '+esc(String(x&&x.message||x))+'. Hazle una captura y mándamela.</p>'}
 }
 function u8Put(html){const root=$('u82');const tb=$('trab');if(!root.querySelector('.u8dev')){if(tb&&root.contains(tb))root.parentNode.insertBefore(tb,root);root.innerHTML=html;const hr=root.querySelector('#hRec');if(tb&&hr)root.insertBefore(tb,hr);return}
  const tmp=document.createElement('div');tmp.innerHTML=html;const ls=root.querySelector('.u8list'),st=ls?ls.scrollTop:0;
@@ -1334,7 +1334,7 @@ function trProg(j){// parámetros programados para el trabajo
  if(fe&&mm>0){const b=mm/0.0254;o.amp=[Math.round(b*P.f[0]),Math.round(b*P.f[1])];const am=(o.amp[0]+o.amp[1])/2;
   if(hMine({...o,diam:j.diam})&&HREAL[mm]!=null){o.vel=HREAL[mm];o.velSrc='real'}else if(hMine({...o,diam:j.diam})){let vv=velFor(am);o.velSrc=inData(vv)?'mine':'aprox';const cap=Object.entries(HREAL).filter(([e])=>+e>=mm).map(([e,v])=>[+e,v]).sort((a,b)=>a[1]-b[1])[0];if(cap&&vv>cap[1]){vv=cap[1];o.velSrc='cap';o.capE=cap[0]}else{const fl=Object.entries(HREAL).filter(([e])=>+e<mm).map(([e,v])=>[+e,v]).sort((a,b)=>b[0]-a[0])[0];if(fl&&vv>fl[1]*1.5){o.velSrc='floor';o.capE=fl[0];o.velCalc=vv;vv=fl[1]}}o.vel=Math.max(0.8,vv)}else{o.vel=Math.round(am*1.3*0.0254*10)/10;o.velSrc='miller'}}
  // lo que te funcionó a ti en un trabajo guardado del mismo espesor y posición
- const ab=jAB(j);const prev=Object.values(TR).filter(x=>{const q=jAB(x);return x.mt===j.mt&&q[0]===ab[0]&&q[1]===ab[1]&&x.pos===j.pos&&x.fin&&x.fin.vel!=null}).sort((a,b)=>b.ts-a.ts)[0];
+ const ab=jAB(j);const prev=Object.values(TR).filter(x=>{if(!x||typeof x!=='object')return false;const q=jAB(x);return x.mt===j.mt&&q[0]===ab[0]&&q[1]===ab[1]&&x.pos===j.pos&&x.fin&&x.fin.vel!=null}).sort((a,b)=>b.ts-a.ts)[0];
  if(prev){o.vel=prev.fin.vel;o.velSrc='prev';o.prev=prev;if(prev.fin.corr!=null)o.corr=prev.fin.corr;if(prev.fin.arco)o.arco=prev.fin.arco}
  return o}
 const mm0=j=>+String(j.mm).replace(',','.');
@@ -1434,7 +1434,7 @@ function trRender(){const el=$('trab');if(!el)return;const fe=mt!=='inox';
    <button class="btn" data-trep="1">Programarlo otra vez (guía)</button>
    <button class="btn" data-tdel="${j.id}">${tu.arm===j.id&&Date.now()-tu.armT<3000?'Toca otra vez para borrar':'Borrar'}</button></div>`;return}
  const lo=Math.min(hq.a,hq.b),hi=Math.max(hq.a,hq.b);const M=fe?'fe':'inox';
- const all=Object.values(TR).filter(j=>j.mt===M).sort((a,b)=>b.ts-a.ts);
+ const all=Object.values(TR).filter(j=>j&&typeof j==='object'&&j.mt===M).sort((a,b)=>b.ts-a.ts);
  const match=all.filter(j=>{const q=jAB(j);return q[0]===lo&&q[1]===hi&&j.pos===hq.pos});
  const card=j=>`<button class="tcard" data-topen="${j.id}"><b>${esc(j.nombre||'Sin nombre')}</b><span>${(()=>{const q=jAB(j);return q[0]===q[1]?mmS(q[0]):mmS(q[0])+' + '+mmS(q[1])})()} mm · ${(HPOS[j.pos]||{}).n||''} · ${UNION[j.union]||''}</span><span>${j.med&&j.med.amp?esc(j.med.amp)+' A · ':''}${j.fin&&j.fin.vel!=null?f1(j.fin.vel)+' m/min':''}${j.fin&&j.fin.mem?' · memoria '+j.fin.mem:''}</span></button>`;
  const st=s=>`<div class="pesp"><button data-hq="${s}" data-d="-1" aria-label="Menos">−</button><b>${mmS(hq[s])} mm</b><button data-hq="${s}" data-d="1" aria-label="Más">+</button></div>`;
