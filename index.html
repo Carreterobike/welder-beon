@@ -243,7 +243,7 @@ input,textarea,select{background:var(--card2);color:var(--ink);border-color:var(
 .u8hint{outline:4px solid #ff3b30!important;outline-offset:2px;animation:u8p 1s infinite}@keyframes u8p{50%{outline-color:rgba(255,59,48,.25)}}.u8k1 button.u8hint{outline:none!important;background:#ff3b30!important;color:#fff!important;animation:u8q 1s infinite}@keyframes u8q{50%{background:rgba(255,59,48,.35)}}
 .u8guide{background:#3a2a00;border:2px solid var(--y);border-radius:10px;padding:8px 10px;margin-bottom:8px;font-size:16px}.u8msg{background:#2a2a2a;border-left:4px solid var(--y);padding:6px 8px;margin-bottom:8px}
 .tl{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:8px 0 4px;color:#bbb;font-size:15px}.tl input{flex:1;min-width:80px}.tl select{background:#222;color:#fff;border:1px solid #555;border-radius:8px;padding:6px}
-.tgal{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}.tgal button{position:relative;padding:0;margin:0;border:1px solid #3a3a3a;background:#1d1d1d;border-radius:10px;overflow:hidden;aspect-ratio:1;cursor:pointer}.tgal img{width:100%;height:100%;object-fit:cover;display:block}.tgal span{position:absolute;left:0;right:0;bottom:0;background:rgba(0,0,0,.65);color:#fff;font-size:12px;padding:3px 5px;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tgal i{position:absolute;top:4px;right:4px;background:rgba(0,0,0,.7);color:#fff;font-style:normal;font-size:12px;padding:2px 6px;border-radius:8px}.tpend{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:6px}.tpend div{position:relative;aspect-ratio:1;border-radius:10px;overflow:hidden;background:#111}.tpend img{width:100%;height:100%;object-fit:cover;display:block}.tpend button{position:absolute;top:4px;right:4px;margin:0;padding:2px 8px;border-radius:8px;border:0;background:rgba(0,0,0,.75);color:#fff;font-size:15px;cursor:pointer}
+.tgal{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}.tgal button{position:relative;padding:0;margin:0;border:1px solid #3a3a3a;background:#1d1d1d;border-radius:10px;overflow:hidden;aspect-ratio:1;cursor:pointer}.tgal img{width:100%;height:100%;object-fit:cover;display:block}.tgal span{position:absolute;left:0;right:0;bottom:0;background:rgba(0,0,0,.65);color:#fff;font-size:12px;padding:3px 5px;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tgal i{position:absolute;top:4px;right:4px;background:rgba(0,0,0,.7);color:#fff;font-style:normal;font-size:12px;padding:2px 6px;border-radius:8px}.tpend{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,140px));gap:6px;margin-top:6px}.tpend div{position:relative;aspect-ratio:1;border-radius:10px;overflow:hidden;background:#111}.tpend img{width:100%;height:100%;object-fit:cover;display:block}.tpend button{position:absolute;top:4px;right:4px;margin:0;padding:2px 8px;border-radius:8px;border:0;background:rgba(0,0,0,.75);color:#fff;font-size:15px;cursor:pointer}
 .tfbar{display:flex;justify-content:space-between;align-items:center;width:100%;border:0;cursor:pointer;text-align:left;margin-bottom:0}.tfbar i{font-style:normal}.tfi{border:1px solid #3a3a3a;border-radius:10px;margin:6px 0;background:#1d1d1d}.tfi.on{border-color:#ffd400}.tfh{display:flex;align-items:center;gap:8px;width:100%;background:none;border:0;color:#fff;padding:12px;cursor:pointer;text-align:left;font:inherit;margin:0}.tfh b{flex:1}.tfh span{color:#aaa;font-size:14px}.tfh i{font-style:normal;color:#aaa}.tfb{padding:0 12px 12px}
 .tfprev{width:100%;max-height:320px;object-fit:contain;border-radius:10px;background:#111;margin-top:6px}
 .tcard{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;text-align:left;background:#1d1d1d;border:1px solid #3a3a3a;border-radius:10px;padding:10px 12px;margin:6px 0;color:#fff;cursor:pointer}.tcard span{color:#aaa;font-size:14px}
@@ -340,6 +340,7 @@ input,textarea,select{background:var(--card2);color:var(--ink);border-color:var(
     <div class="acts"><button class="btn" id="saveVals">Guardar mis valores</button><span class="mut" id="valsMsg" style="align-self:center"></span></div>
   </div>
 <div id="savedBox" style="margin-top:10px"></div>
+<div id="tigFotos" style="margin-top:12px"></div><input type="file" id="ttFoto" accept="image/*" multiple hidden>
 </div>
 
 <button class="acch" data-m="mig" aria-expanded="false"><span class="acci">HILO</span><span class="acct"><b>Aristo 500ix</b><small>ESAB · panel Aristo U82</small></span><i class="chev">▾</i></button>
@@ -2353,6 +2354,68 @@ $('updBtn').addEventListener('click',()=>{try{sessionStorage.removeItem('wbUpdTr
 $('expDlg').addEventListener('click',e=>{if(e.target===$('expDlg'))$('expDlg').close()});
 document.addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='z'&&!/input|textarea/i.test(document.activeElement.tagName)&&$('v-maq').classList.contains('on')){e.preventDefault();e.shiftKey?redo():undo()}});
 planosInit();procInit();
+
+/* ===== TIG: trabajos con fotos (título plegable, fotos, parámetros del panel Origo) ===== */
+let TT={};try{TT=JSON.parse(localStorage.getItem('wbTrabTig')||'{}')||{}}catch(x){TT={}}
+let tt={open:false,fx:null,mode:'list',d:null,pend:[],busy:false,to:null,arm:null,armT:0};try{const o=JSON.parse(localStorage.getItem('wbTtUi')||'{}');tt.open=!!o.open;tt.fx=o.fx||null}catch(x){}
+const ttUi=()=>{try{localStorage.setItem('wbTtUi',JSON.stringify({open:tt.open,fx:tt.fx}))}catch(x){}};
+const ttSaveLocal=()=>{try{localStorage.setItem('wbTrabTig',JSON.stringify(TT))}catch(x){}};
+function ttPut(j){TT[j.id]=j;ttSaveLocal();if(db){const p=db.doc('ajustes/trabajosTig');const fn=d=>{d=d&&typeof d==='object'?d:{};d.items=d.items||{};d.items[j.id]=j;return d};(p.apply?p.apply(fn):p.set(fn({items:TT}))).catch(()=>{})}}
+function ttDel(id){const fo=TT[id]&&Array.isArray(TT[id].fotos)?TT[id].fotos:[];if(assets&&assets.delete)for(const x of fo){try{Promise.resolve(assets.delete(x)).catch(()=>{})}catch(e){}}delete TT[id];ttSaveLocal();if(db){const p=db.doc('ajustes/trabajosTig');const fn=d=>{d=d&&typeof d==='object'?d:{};d.items=d.items||{};delete d.items[id];return d};(p.apply?p.apply(fn):p.set(fn({items:TT}))).catch(()=>{})}}
+function ttCast(id){try{return !!FAM[famOf(id)].cast}catch(x){return false}}
+function ttNow(){const [a,b]=curAB();return {p:{maq:'tig',union:mat,bal:vals[mat].bal,hz:vals[mat].hz,up:pv.up,dn:pv.dn,post:pv.post,pre:pv.pre,ex:pv.ex,tw,tgas,fix:{...fixOn}},ab:[a,b],esp:[ttCast(a)?null:espS[0],ttCast(b)?null:espS[1]]}}
+function ttPieza(j){const n=id=>{const m=matOf(id);return m?m.n:id};const ab=j.ab||String(j.p&&j.p.union||'').split('+');const e=j.esp||[];
+ return ab.map((id,i)=>esc(n(id))+(e[i]!=null?' '+String(e[i]).replace('.',',')+' mm':'')).join(' + ')}
+const ttRows=p=>`<table class="rtab">${paramRows(p).filter(r=>r[0]!=='Máquina'&&r[0]!=='Unión').map(([a,b])=>`<tr><td>${a}</td><td><b>${esc(b)}</b></td></tr>`).join('')}</table>`;
+function ttRender(){const el=$('tigFotos');if(!el)return;
+ if(tt.mode==='new'){const j=tt.d;const n=ttNow();
+  el.innerHTML=`<div class="rbox"><div class="rhead"><b>📷 Nuevo trabajo TIG</b><button class="btn" data-ttback="1">Cancelar</button></div>
+   <div class="tpend">${tt.pend.map((x,i)=>`<div><img src="${x.url}" alt="Foto ${i+1}"><button data-ttrm="${i}" aria-label="Quitar foto">✕</button></div>`).join('')}</div>
+   <button class="btn" data-ttmore="1" style="width:100%;margin-top:8px">📷 Añadir más fotos (${tt.pend.length})</button>
+   <label class="tl">Título<input data-tti="nombre" value="${esc(j.nombre||'')}" placeholder="Ej.: Chasis Promo 2+3 mm"></label>
+   <label class="tl">Nota<input data-tti="nota" value="${esc(j.nota||'')}" placeholder="Ej.: buena penetración"></label>
+   <p class="tl">${ttPieza(n)}</p>
+   <div class="rhead" style="margin-top:6px"><b>Parámetros que se guardan</b></div>
+   <p class="mut" style="margin-top:0">Los que tienes ahora en el panel Origo y la unión elegida arriba. Si no son los de este trabajo, cancela, ponlos y vuelve.</p>
+   ${ttRows(n.p)}
+   <button class="btn y" data-ttsave="1" ${tt.busy?'disabled':''} style="width:100%;margin-top:8px">${tt.busy?esc(tt.busy):'Guardar trabajo con '+(tt.pend.length===1?'la foto':tt.pend.length+' fotos')}</button></div>`;return}
+ const all=Object.values(TT).filter(j=>j&&typeof j==='object').sort((a,b)=>(b.ts||0)-(a.ts||0));
+ const item=j=>{const op=tt.fx===j.id;const fo=Array.isArray(j.fotos)?j.fotos:[];
+  return `<div class="tfi${op?' on':''}"><button class="tfh" data-ttx="${j.id}" aria-expanded="${op}"><b>${esc(j.nombre||'Sin título')}</b><span>${fo.length} 📷</span><i>${op?'▴':'▾'}</i></button>
+  ${op?`<div class="tfb">${fo.length?`<div class="thumbs">${fo.map(id=>`<img data-tph="${esc(id)}" alt="Foto del trabajo">`).join('')}</div>`:''}
+   <p class="mut" style="margin:8px 0 4px">${ttPieza(j)} · ${new Date(j.ts).toLocaleDateString('es-ES')}</p>
+   ${j.p?ttRows(j.p):''}
+   <label class="tl">Nota<input data-ttnota="${j.id}" value="${esc(j.nota||'')}" placeholder="Apunta lo que quieras"></label>
+   <button class="btn y" data-ttpanel="${j.id}" style="width:100%">⬇ Poner estos parámetros en el panel</button>
+   <button class="btn" data-ttadd="${j.id}">📷 Añadir fotos</button><button class="btn" data-ttdel="${j.id}">${tt.arm===j.id&&Date.now()-tt.armT<3000?'Toca otra vez para borrar':'Borrar'}</button></div>`:''}</div>`};
+ el.innerHTML=`<div class="rbox"><button class="hqbar tfbar" data-ttopen="1" aria-expanded="${tt.open}">📷 Fotos de trabajos · TIG (${all.length}) <i>${tt.open?'▴':'▾'}</i></button>
+  ${tt.open?`<button class="btn y" data-ttnew="1" style="width:100%;margin-top:8px">📷 + Nuevo trabajo con fotos</button>
+  ${all.length?all.map(item).join(''):'<p class="mut">Todavía no tienes trabajos de TIG con fotos. Pon en el panel los parámetros que usaste y toca «+ Nuevo trabajo con fotos».</p>'}`:''}</div>`;
+ for(const im of el.querySelectorAll('img[data-tph]')){const id=im.dataset.tph;imgSrc(id).then(u=>{if(u&&im.dataset.tph===id)im.src=u}).catch(()=>{})}}
+function ttPick(to){if(!assets){toastMsg('Para guardar fotos conecta la sincronización en Ajustes');return}tt.to=to;$('ttFoto').click()}
+$('tigFotos').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const D=b.dataset;
+ if(D.ttopen){tt.open=!tt.open;ttUi();return ttRender()}
+ if(D.ttx){tt.fx=tt.fx===D.ttx?null:D.ttx;ttUi();return ttRender()}
+ if(D.ttnew)return ttPick('new');
+ if(D.ttmore)return ttPick('more');
+ if(D.ttadd)return ttPick(D.ttadd);
+ if(D.ttrm){const i=+D.ttrm;const x=tt.pend[i];if(x){URL.revokeObjectURL(x.url);tt.pend.splice(i,1)}if(!tt.pend.length){tt.mode='list';tt.d=null}return ttRender()}
+ if(D.ttback){for(const x of tt.pend)URL.revokeObjectURL(x.url);tt.pend=[];tt.mode='list';tt.d=null;return ttRender()}
+ if(D.ttpanel){const j=TT[D.ttpanel];if(j&&j.p){loadParams(j.p);if(j.esp){if(j.esp[0]!=null)espS[0]=j.esp[0];if(j.esp[1]!=null)espS[1]=j.esp[1];try{renderAll()}catch(x){}}toastMsg('Parámetros de «'+(j.nombre||'trabajo')+'» puestos en el panel');setTimeout(()=>{const m=document.querySelector('#tigMaq .machine');if(m)m.scrollIntoView({behavior:'smooth',block:'start'})},80)}return}
+ if(D.ttdel){const id=D.ttdel;if(tt.arm===id&&Date.now()-tt.armT<3000){ttDel(id);tt.arm=null;tt.fx=null;ttUi();toastMsg('Trabajo borrado');return ttRender()}tt.arm=id;tt.armT=Date.now();ttRender();setTimeout(()=>{if(tt.arm===id){tt.arm=null;ttRender()}},3100);return}
+ if(D.ttsave){if(tt.busy)return;const j=tt.d;const P=tt.pend.slice();if(!P.length)return;const n=ttNow();
+  (async()=>{const ids=[];for(let i=0;i<P.length;i++){tt.busy=P.length>1?`Subiendo foto ${i+1} de ${P.length}…`:'Subiendo foto…';ttRender();ids.push((await assets.upload(P[i].f,{max:1600})).id)}return ids})()
+  .then(ids=>{Object.assign(j,{fotos:ids,p:n.p,ab:n.ab,esp:n.esp,ts:Date.now()});ttPut(j);for(const x of P)URL.revokeObjectURL(x.url);tt.pend=[];tt.busy=false;tt.mode='list';tt.d=null;tt.open=true;tt.fx=j.id;ttUi();toastMsg(ids.length>1?'Trabajo guardado con '+ids.length+' fotos':'Trabajo con foto guardado');ttRender()})
+  .catch(x=>{tt.busy=false;ttRender();toastMsg('No se ha podido subir: '+(x&&x.message||x))});return}});
+$('tigFotos').addEventListener('input',e=>{const t=e.target;if(t.dataset.tti&&tt.d)tt.d[t.dataset.tti]=t.value});
+$('tigFotos').addEventListener('change',e=>{const t=e.target;if(t.dataset.ttnota){const j=TT[t.dataset.ttnota];if(j){j.nota=t.value;ttPut(j);toastMsg('Nota guardada')}}});
+$('ttFoto').addEventListener('change',e=>{const fs=[...(e.target.files||[])];e.target.value='';if(!fs.length)return;const to=tt.to;tt.to=null;
+ if(to==='new'){for(const x of tt.pend)URL.revokeObjectURL(x.url);tt.pend=fs.map(f=>({f,url:URL.createObjectURL(f)}));tt.d={id:'g'+Date.now().toString(36),nombre:'',nota:''};tt.mode='new';ttRender();setTimeout(()=>{const el=$('tigFotos');if(el)el.scrollIntoView({behavior:'smooth',block:'start'})},50);return}
+ if(to==='more'){tt.pend=tt.pend.concat(fs.map(f=>({f,url:URL.createObjectURL(f)})));return ttRender()}
+ const j=TT[to];if(!j)return;
+ (async()=>{const ids=[];for(let i=0;i<fs.length;i++){toastMsg(fs.length>1?`Subiendo foto ${i+1} de ${fs.length}…`:'Subiendo foto…');ids.push((await assets.upload(fs[i],{max:1600})).id)}return ids})()
+ .then(ids=>{const jj=TT[to]||j;jj.fotos=(Array.isArray(jj.fotos)?jj.fotos:[]).concat(ids);ttPut(jj);toastMsg(ids.length>1?ids.length+' fotos añadidas':'Foto añadida');ttRender()}).catch(x=>toastMsg('No se ha podido subir: '+(x&&x.message||x)))});
+try{ttRender()}catch(x){}
 /*save*/
 function migSaved(o){const r={};for(const k of Object.keys(o||{})){const nk=normU(k);if(k===nk||!o[nk])r[nk]={...o[k],union:nk}}return r}
 let saved={};try{saved=migSaved(JSON.parse(localStorage.getItem('wbSaved')||'{}')||{})}catch(x){}
@@ -2412,6 +2475,7 @@ function drawIconOld(){const c=document.createElement('canvas');c.width=c.height
   try{db=await claude.use('db')}catch(x){}
   if(!db&&GHMODE){$('syncCard').hidden=false;GH.ui();if(!GH.cfg){$('listMsg').textContent='Conecta la sincronización para guardar.';renderPlanos();return}db=GH.db;assets=GH.assets;GH.start()}
   if(!db){$('listMsg').textContent='El guardado no está disponible en esta vista.';renderPlanos();return}
+  db.doc('ajustes/trabajosTig').onSnapshot(sn=>{if(!sn.exists){if(Object.keys(TT).length)db.doc('ajustes/trabajosTig').set({items:TT}).catch(()=>{});return}const d=sn.data();if(d&&d.items&&JSON.stringify(d.items)!==JSON.stringify(TT)){TT=d.items;ttSaveLocal();try{const ae=document.activeElement;if(!(ae&&$('tigFotos').contains(ae)&&ae.matches('input')))ttRender()}catch(x){}}},()=>{});
   db.doc('ajustes/trabajos').onSnapshot(sn=>{if(!sn.exists){if(Object.keys(TR).length)db.doc('ajustes/trabajos').set({items:TR}).catch(()=>{});return}const d=sn.data();if(d&&d.items&&JSON.stringify(d.items)!==JSON.stringify(TR)){TR=d.items;trSaveLocal();try{const ae=document.activeElement;if(!(ae&&$('trab').contains(ae)&&ae.matches('input,select')))trRender()}catch(x){}}},()=>{});
   db.doc('ajustes/hilo').onSnapshot(s=>{if(Date.now()-hLocalT<3000)return;if(s.exists){const d=s.data();if(d&&typeof d==='object'&&JSON.stringify(d)!==JSON.stringify(HV)){HV=d;try{localStorage.setItem('wbHilo',JSON.stringify(HV))}catch(x){}if(!hEdit)try{renderU82()}catch(x){}}}else if(Object.keys(HV).length)hSave()},()=>{});
   db.doc('ajustes/materiales').onSnapshot(s=>{if(s.exists){const d=s.data();let nl;if(d&&Array.isArray(d.all)&&d.all.length){nl=d.all}else if(d&&Array.isArray(d.list)){nl=BASEM.map(m=>({...m})).concat(d.list)}else return;matsBase=JSON.parse(JSON.stringify(nl));if(JSON.stringify(nl)===JSON.stringify(mlist))return;mlist=nl;histSinMats();try{localStorage.setItem('wbMats2',JSON.stringify(mlist))}catch(x){}fixMat();renderAll()}},()=>{});
