@@ -243,7 +243,8 @@ input,textarea,select{background:var(--card2);color:var(--ink);border-color:var(
 .u8hint{outline:4px solid #ff3b30!important;outline-offset:2px;animation:u8p 1s infinite}@keyframes u8p{50%{outline-color:rgba(255,59,48,.25)}}.u8k1 button.u8hint{outline:none!important;background:#ff3b30!important;color:#fff!important;animation:u8q 1s infinite}@keyframes u8q{50%{background:rgba(255,59,48,.35)}}
 .u8guide{background:#3a2a00;border:2px solid var(--y);border-radius:10px;padding:8px 10px;margin-bottom:8px;font-size:16px}.u8msg{background:#2a2a2a;border-left:4px solid var(--y);padding:6px 8px;margin-bottom:8px}
 .tl{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:8px 0 4px;color:#bbb;font-size:15px}.tl input{flex:1;min-width:80px}.tl select{background:#222;color:#fff;border:1px solid #555;border-radius:8px;padding:6px}
-.tgal{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}.tgal button{position:relative;padding:0;margin:0;border:1px solid #3a3a3a;background:#1d1d1d;border-radius:10px;overflow:hidden;aspect-ratio:1;cursor:pointer}.tgal img{width:100%;height:100%;object-fit:cover;display:block}.tgal span{position:absolute;left:0;right:0;bottom:0;background:rgba(0,0,0,.65);color:#fff;font-size:12px;padding:3px 5px;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tfprev{width:100%;max-height:320px;object-fit:contain;border-radius:10px;background:#111;margin-top:6px}
+.tgal{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}.tgal button{position:relative;padding:0;margin:0;border:1px solid #3a3a3a;background:#1d1d1d;border-radius:10px;overflow:hidden;aspect-ratio:1;cursor:pointer}.tgal img{width:100%;height:100%;object-fit:cover;display:block}.tgal span{position:absolute;left:0;right:0;bottom:0;background:rgba(0,0,0,.65);color:#fff;font-size:12px;padding:3px 5px;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tgal i{position:absolute;top:4px;right:4px;background:rgba(0,0,0,.7);color:#fff;font-style:normal;font-size:12px;padding:2px 6px;border-radius:8px}.tpend{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:6px}.tpend div{position:relative;aspect-ratio:1;border-radius:10px;overflow:hidden;background:#111}.tpend img{width:100%;height:100%;object-fit:cover;display:block}.tpend button{position:absolute;top:4px;right:4px;margin:0;padding:2px 8px;border-radius:8px;border:0;background:rgba(0,0,0,.75);color:#fff;font-size:15px;cursor:pointer}
+.tfprev{width:100%;max-height:320px;object-fit:contain;border-radius:10px;background:#111;margin-top:6px}
 .tcard{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;text-align:left;background:#1d1d1d;border:1px solid #3a3a3a;border-radius:10px;padding:10px 12px;margin:6px 0;color:#fff;cursor:pointer}.tcard span{color:#aaa;font-size:14px}
 #trab .btn{margin:6px 6px 0 0}
 .u8dev button,.u8info button{touch-action:manipulation;-webkit-user-select:none;user-select:none}
@@ -344,7 +345,7 @@ input,textarea,select{background:var(--card2);color:var(--ink);border-color:var(
 <div id="migMaq" hidden>
   <div class="chips" id="mtSel"><span>Material</span><button data-v="fe">Hierro <i class="inf" data-mi="fe">ⓘ</i></button><button data-v="inox">Inox <i class="inf" data-mi="inox">ⓘ</i></button></div>
   <div id="wireSel" hidden></div><div id="gasSel" hidden></div><div id="outMig" hidden></div><b id="migTitle" hidden></b><i id="tagMig" hidden></i>
-  <div id="trab"></div><input type="file" id="tFoto" accept="image/*" hidden>
+  <div id="trab"></div><input type="file" id="tFoto" accept="image/*" multiple hidden>
   <div class="machine u82" id="u82" aria-live="polite"></div>
   <div class="card" style="margin-top:14px">
     <h2 id="migPrepT">Antes de soldar con HILO</h2>
@@ -1416,7 +1417,8 @@ function trRender0(){const el=$('trab');if(!el)return;const fe=mt!=='inox';
  if(tu.mode==='foto'){const j=tu.d;const f=trFin(cur());const ab=jAB(j);
   const chips=(id,obj,val)=>`<div class="chips" data-tf="${id}">${Object.entries(obj).map(([k,x])=>`<button data-tv="${k}" aria-pressed="${String(val)===k}">${typeof x==='string'?x:x.n}</button>`).join('')}</div>`;
   el.innerHTML=`<div class="rbox"><div class="rhead"><b>📷 Trabajo con foto · ${j.mt==='fe'?'Hierro':'Inox'}</b><button class="btn" data-tback="1">Cancelar</button></div>
-   ${tu.pendUrl?`<img class="tfprev" src="${tu.pendUrl}" alt="Foto del trabajo">`:''}
+   <div class="tpend">${(tu.pend||[]).map((x,i)=>`<div><img src="${x.url}" alt="Foto ${i+1}"><button data-tfrm="${i}" aria-label="Quitar foto">✕</button></div>`).join('')}</div>
+   <button class="btn" data-tfmore="1" style="width:100%;margin-top:8px">📷 Añadir más fotos (${(tu.pend||[]).length})</button>
    <label class="tl">Pieza / nombre<input data-ti="nombre" value="${esc(j.nombre||'')}" placeholder="Ej.: soporte escape"></label>
    <p class="tl">${ab[0]===ab[1]?mmS(ab[0])+' mm':mmS(j.mmA)+' + '+mmS(j.mmB)+' mm'} <span class="mut">(los espesores de «¿Qué vas a soldar?»)</span></p>
    <div class="tl">Posición</div>${chips('pos',HPOS,j.pos)}
@@ -1425,7 +1427,7 @@ function trRender0(){const el=$('trab');if(!el)return;const fe=mt!=='inox';
    <div class="rhead" style="margin-top:10px"><b>Parámetros que se guardan</b></div>
    <p class="mut" style="margin-top:0">Los que tienes ahora en el panel U82. Si no son los de este trabajo, cancela, ponlos en el panel y vuelve a hacer la foto.</p>
    <table class="rtab">${trFinRows(f)}</table>
-   <button class="btn y" data-tfsave="1" ${tu.busy?'disabled':''} style="width:100%">${tu.busy?'Subiendo foto…':'Guardar trabajo con foto'}</button></div>`;return}
+   <button class="btn y" data-tfsave="1" ${tu.busy?'disabled':''} style="width:100%">${tu.busy?esc(tu.busy):'Guardar trabajo con '+((tu.pend||[]).length===1?'la foto':(tu.pend||[]).length+' fotos')}</button></div>`;return}
  if(tu.mode==='new'||tu.mode==='run'){const j=tu.d;const o=trProg(j);
   const chips=(id,obj,val)=>`<div class="chips" data-tf="${id}">${Object.entries(obj).map(([k,x])=>`<button data-tv="${k}" aria-pressed="${String(val)===k}">${typeof x==='string'?x:x.n}</button>`).join('')}</div>`;
   const opt=(k)=>`<select data-tsel="${k}">${optsOf(k).map(x=>`<option${String(x)===String(j[k])?' selected':''}>${esc(String(x))}</option>`).join('')}</select>`;
@@ -1447,6 +1449,7 @@ function trRender0(){const el=$('trab');if(!el)return;const fe=mt!=='inox';
  if(tu.mode==='view'){const j=TR[tu.d];if(!j){tu.mode='list';return trRender()}const m=j.med||{},f=j.fin||{};
   el.innerHTML=`<div class="rbox"><div class="rhead"><b>${esc(j.nombre||'Sin nombre')}</b><button class="btn" data-tback="1">Volver</button></div>
    ${Array.isArray(j.fotos)&&j.fotos.length?`<div class="thumbs">${j.fotos.map(id=>`<img data-tph="${esc(id)}" alt="Foto del trabajo">`).join('')}</div>`:''}
+   <button class="btn" data-tfadd="1" style="width:100%;margin-top:8px">📷 Añadir fotos${Array.isArray(j.fotos)&&j.fotos.length?' ('+j.fotos.length+')':''}</button>
    <p>${j.mt==='fe'?'Hierro':'Inox'} · ${(()=>{const q=jAB(j);return q[0]===q[1]?mmS(q[0]):mmS(j.mmA??q[0])+' + '+mmS(j.mmB??q[1])})()} mm · ${(HPOS[j.pos]||{}).n||''} · ${UNION[j.union]||''} · ${new Date(j.ts).toLocaleDateString('es-ES')}</p>
    <table class="rtab"><tr><th colspan="2">Lo que te funcionó</th></tr>
     <tr><td>Amperios medidos</td><td><b>${esc(m.amp||'—')}</b></td></tr><tr><td>Tensión medida</td><td><b>${esc(m.volt||'—')}</b></td></tr>
@@ -1456,7 +1459,6 @@ function trRender0(){const el=$('trab');if(!el)return;const fe=mt!=='inox';
     <tr><td>Memoria de la máquina</td><td><b>${f.mem||'—'}</b></td></tr><tr><td>Nota</td><td>${esc(m.nota||'—')}</td></tr></table>
    <button class="btn y" data-tpanel="1" style="width:100%">⬇ Poner estos parámetros en el panel</button>
    ${f.mem?`<button class="btn" data-tmem="${f.mem}">Cargarlo desde la memoria ${f.mem} (guía)</button>`:''}
-   <button class="btn" data-tfadd="1">📷 Añadir foto</button>
    <button class="btn" data-trep="1">Programarlo otra vez (guía)</button>
    <button class="btn" data-tdel="${j.id}">${tu.arm===j.id&&Date.now()-tu.armT<3000?'Toca otra vez para borrar':'Borrar'}</button></div>`;return}
  const lo=Math.min(hq.a,hq.b),hi=Math.max(hq.a,hq.b);const M=fe?'fe':'inox';
@@ -1467,7 +1469,7 @@ function trRender0(){const el=$('trab');if(!el)return;const fe=mt!=='inox';
  const pj=trNew();const o=trProg(pj);
  el.innerHTML=`${(()=>{const ph=all.filter(j=>Array.isArray(j.fotos)&&j.fotos.length);return `<div class="rbox" style="margin-bottom:12px"><div class="hqbar">📷 Fotos de trabajos · ${fe?'Hierro':'Inox'}</div>
   <button class="btn y" data-tfnew="1" style="width:100%">📷 + Foto de un trabajo</button>
-  ${ph.length?`<div class="tgal">${(hq.fall?ph:ph.slice(0,6)).map(j=>`<button data-topen="${j.id}" aria-label="${esc(j.nombre||'Trabajo')}"><img data-tph="${esc(j.fotos[0])}" alt="" loading="lazy"><span>${esc(j.nombre||'Sin nombre')}</span></button>`).join('')}</div>${ph.length>6?`<button class="btn ghost" data-hqfall="1" style="margin-top:8px">${hq.fall?'Ver menos ▴':'Ver todas ('+ph.length+') ▾'}</button>`:''}<p class="mut" style="margin:6px 0 0">Toca una foto para ver sus parámetros.</p>`:'<p class="mut">Todavía no tienes trabajos con foto. Pon en el panel los parámetros que usaste, toca «+ Foto de un trabajo» y se guardan con la foto.</p>'}</div>`})()}
+  ${ph.length?`<div class="tgal">${(hq.fall?ph:ph.slice(0,6)).map(j=>`<button data-topen="${j.id}" aria-label="${esc(j.nombre||'Trabajo')}"><img data-tph="${esc(j.fotos[0])}" alt="" loading="lazy">${j.fotos.length>1?`<i>${j.fotos.length} 📷</i>`:''}<span>${esc(j.nombre||'Sin nombre')}</span></button>`).join('')}</div>${ph.length>6?`<button class="btn ghost" data-hqfall="1" style="margin-top:8px">${hq.fall?'Ver menos ▴':'Ver todas ('+ph.length+') ▾'}</button>`:''}<p class="mut" style="margin:6px 0 0">Toca una foto para ver sus parámetros.</p>`:'<p class="mut">Todavía no tienes trabajos con foto. Pon en el panel los parámetros que usaste, toca «+ Foto de un trabajo» y se guardan con la foto.</p>'}</div>`})()}
   <div class="rbox"><div class="hqbar">¿Qué vas a soldar? · ${fe?'Hierro':'Inox'}</div>
   <div class="hqab"><div><div class="ulab">Pieza A</div>${st('a')}</div><b class="uplus">+</b><div><div class="ulab">Pieza B</div>${st('b')}</div></div>
   <div class="ulab">Posición</div><div class="chips" id="hqPos">${Object.entries(HPOS).map(([k,x])=>`<button data-hqp="${k}" aria-pressed="${hq.pos===k}">${x.n}</button>`).join('')}</div>
@@ -1491,26 +1493,31 @@ $('trab').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)
  if(b.dataset.hqall){hq.all=!hq.all;hqSave();return trRender()}
  if(b.dataset.tsavenow){tu.mode='run';tu.d=trNew();G=null;renderU82();return trRender()}
  if(b.dataset.tnew){tu.mode='new';tu.d=trNew();return trRender()}
- if(b.dataset.tback){if(G){G=null;renderU82()}if(tu.pendUrl)URL.revokeObjectURL(tu.pendUrl);tu.pendFile=null;tu.pendUrl=null;tu.mode='list';tu.d=null;return trRender()}
+ if(b.dataset.tback){if(G){G=null;renderU82()}for(const x of (tu.pend||[]))URL.revokeObjectURL(x.url);tu.pend=[];tu.mode='list';tu.d=null;return trRender()}
  const tf=b.closest('[data-tf]');if(tf&&tu.d&&typeof tu.d==='object'){tu.d[tf.dataset.tf]=b.dataset.tv;if(tf.dataset.tf==='pos'){hc.pos=b.dataset.tv;try{localStorage.setItem('wbCalc',JSON.stringify(hc))}catch(x){}}return trRender()}
  if(b.dataset.tgo){const j=tu.mode==='list'?trNew():tu.d;tu.d=j;tu.mode='run';gStart(j,null);return}
  if(b.dataset.tsold){if(G){G.soldado=true;renderU82()}return trRender()}
  if(b.dataset.tsave){const j=tu.d,c=cur();j.fin={arco:c.arco,hilo:c.hilo,gas:c.gas,diam:c.diam,vel:c.vel,corr:c.corr,crater:c.crater||'OFF',hot:c.hot||'OFF',gat:c.gat,mem:(u8.lastStore&&G&&u8.lastStore.t>G.t0)?u8.lastStore.p:(c.pos||null)};j.ts=Date.now();if(j.fin.mem&&u8.lastStore&&G&&u8.lastStore.p===j.fin.mem&&u8.lastStore.t>G.t0&&j.nombre){const e=hm()[j.fin.mem];if(e){e.n=j.nombre.toUpperCase().slice(0,40);e.d.prog=e.n;const cc=hv();if(cc.pos==j.fin.mem)cc.prog=e.n;hSave()}}trPut(j);G=null;renderU82();tu.mode='view';tu.d=j.id;toastMsg('Trabajo guardado');return trRender()}
  if(b.dataset.topen){tu.mode='view';tu.d=b.dataset.topen;trRender();setTimeout(()=>{const el=$('trab');if(el)el.scrollIntoView({behavior:'smooth',block:'start'})},50);return}
  if(b.dataset.tfnew)return trFotoPick('new');
+ if(b.dataset.tfmore)return trFotoPick('more');
+ if(b.dataset.tfrm){const i=+b.dataset.tfrm;const x=(tu.pend||[])[i];if(x){URL.revokeObjectURL(x.url);tu.pend.splice(i,1)}if(!tu.pend.length){tu.mode='list';tu.d=null}return trRender()}
  if(b.dataset.tfadd)return trFotoPick(tu.d);
  if(b.dataset.tpanel){const j=TR[tu.d];if(j)trToPanel(j);return}
- if(b.dataset.tfsave){if(tu.busy)return;const j=tu.d;if(!tu.pendFile)return;tu.busy=true;trRender();
-  assets.upload(tu.pendFile,{max:1600}).then(a=>{j.fotos=[a.id];j.fin=trFin(cur());j.ts=Date.now();trPut(j);if(tu.pendUrl)URL.revokeObjectURL(tu.pendUrl);tu.pendFile=null;tu.pendUrl=null;tu.busy=false;tu.mode='view';tu.d=j.id;toastMsg('Trabajo con foto guardado');trRender()})
-  .catch(x=>{tu.busy=false;trRender();toastMsg('No se ha podido subir la foto: '+(x&&x.message||x))});return}
+ if(b.dataset.tfsave){if(tu.busy)return;const j=tu.d;const P=(tu.pend||[]).slice();if(!P.length)return;
+  (async()=>{const ids=[];for(let i=0;i<P.length;i++){tu.busy=P.length>1?`Subiendo foto ${i+1} de ${P.length}…`:'Subiendo foto…';trRender();ids.push((await assets.upload(P[i].f,{max:1600})).id)}return ids})()
+  .then(ids=>{j.fotos=ids;j.fin=trFin(cur());j.ts=Date.now();trPut(j);for(const x of P)URL.revokeObjectURL(x.url);tu.pend=[];tu.busy=false;tu.mode='view';tu.d=j.id;toastMsg(ids.length>1?'Trabajo guardado con '+ids.length+' fotos':'Trabajo con foto guardado');trRender()})
+  .catch(x=>{tu.busy=false;trRender();toastMsg('No se ha podido subir: '+(x&&x.message||x))});return}
  if(b.dataset.tmem){const j=TR[tu.d];gStart(j,+b.dataset.tmem);return}
  if(b.dataset.trep){const j=TR[tu.d];const f=j.fin||{};const jj={...j,hilo:f.hilo||j.hilo,gas:f.gas||j.gas,diam:f.diam||j.diam};G={job:jj,steps:null,i:0,t0:Date.now()};const o={...trProg(jj),arco:f.arco||trProg(jj).arco,vel:f.vel,corr:f.corr,crater:f.crater||'ON',hot:f.hot||'OFF'};G.steps=gSteps(jj,o,null).filter(s=>!/Suelda una probeta|Guárdalo en una memoria|MEMORIA\)\.|GUARDAR/.test(s.t));G.fromMem=true;renderU82();setTimeout(()=>$('u82').scrollIntoView({behavior:'smooth',block:'start'}),50);return}
  if(b.dataset.tdel){const id=b.dataset.tdel;if(tu.arm===id&&Date.now()-tu.armT<3000){trDel(id);tu.mode='list';tu.arm=null;toastMsg('Trabajo borrado');return trRender()}tu.arm=id;tu.armT=Date.now();trRender();setTimeout(()=>{if(tu.arm===id){tu.arm=null;trRender()}},3100);return}});
 $('u82').addEventListener('click',e=>{if(e.target.closest('[data-gx]')){G=null;renderU82();trRender()}});
-$('tFoto').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;const to=tu.fotoFor;tu.fotoFor=null;
- if(to==='new'){if(tu.pendUrl)URL.revokeObjectURL(tu.pendUrl);tu.pendFile=f;tu.pendUrl=URL.createObjectURL(f);const j=trNew();j.med={nota:''};tu.d=j;tu.mode='foto';G=null;renderU82();trRender();setTimeout(()=>{const el=$('trab');if(el)el.scrollIntoView({behavior:'smooth',block:'start'})},50);return}
- const j=TR[to];if(!j)return;toastMsg('Subiendo foto…');
- assets.upload(f,{max:1600}).then(a=>{const jj=TR[to]||j;jj.fotos=(Array.isArray(jj.fotos)?jj.fotos:[]).concat(a.id);trPut(jj);toastMsg('Foto añadida');trRender()}).catch(x=>toastMsg('No se ha podido subir la foto: '+(x&&x.message||x)))});
+$('tFoto').addEventListener('change',e=>{const fs=[...(e.target.files||[])];e.target.value='';if(!fs.length)return;const to=tu.fotoFor;tu.fotoFor=null;const add=fs.map(f=>({f,url:URL.createObjectURL(f)}));
+ if(to==='new'){for(const x of (tu.pend||[]))URL.revokeObjectURL(x.url);tu.pend=add;const j=trNew();j.med={nota:''};tu.d=j;tu.mode='foto';G=null;renderU82();trRender();setTimeout(()=>{const el=$('trab');if(el)el.scrollIntoView({behavior:'smooth',block:'start'})},50);return}
+ if(to==='more'){tu.pend=(tu.pend||[]).concat(add);return trRender()}
+ for(const x of add)URL.revokeObjectURL(x.url);const j=TR[to];if(!j)return;
+ (async()=>{const ids=[];for(let i=0;i<fs.length;i++){toastMsg(fs.length>1?`Subiendo foto ${i+1} de ${fs.length}…`:'Subiendo foto…');ids.push((await assets.upload(fs[i],{max:1600})).id)}return ids})()
+ .then(ids=>{const jj=TR[to]||j;jj.fotos=(Array.isArray(jj.fotos)?jj.fotos:[]).concat(ids);trPut(jj);toastMsg(ids.length>1?ids.length+' fotos añadidas':'Foto añadida');trRender()}).catch(x=>toastMsg('No se ha podido subir: '+(x&&x.message||x)))});
 
 function renderMig(){
   if(mt==='alu')mt='fe';fixMt();const M=MT[mt];
@@ -2316,7 +2323,7 @@ const APPV='20261203212834';
   setInterval(check,10*1000);
 })();
 if('serviceWorker' in navigator&&!navigator.webdriver&&/github\.io$/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{});
-function toastMsg(t){const d=document.createElement('div');d.textContent=t;d.style.cssText='position:fixed;left:50%;top:calc(12px + env(safe-area-inset-top));transform:translateX(-50%);background:#333;color:#fff;padding:10px 16px;border-radius:12px;font:600 15px Barlow,sans-serif;z-index:99';document.body.appendChild(d);setTimeout(()=>d.remove(),2500)}
+function toastMsg(t){const o=document.getElementById('wbToast');if(o)o.remove();const d=document.createElement('div');d.id='wbToast';d.textContent=t;d.style.cssText='position:fixed;left:50%;top:calc(12px + env(safe-area-inset-top));transform:translateX(-50%);background:#333;color:#fff;padding:10px 16px;border-radius:12px;font:600 15px Barlow,sans-serif;z-index:99';document.body.appendChild(d);setTimeout(()=>d.remove(),2500)}
 function toast(t){const d=document.createElement('div');d.textContent=t;d.style.cssText='position:fixed;left:50%;top:calc(12px + env(safe-area-inset-top));transform:translateX(-50%);background:#1a7f37;color:#fff;padding:10px 16px;border-radius:12px;font:600 15px Barlow,sans-serif;z-index:99;box-shadow:0 8px 20px -6px #0008';document.body.appendChild(d);setTimeout(()=>d.remove(),3000)}
 $('expX').addEventListener('click',()=>$('expDlg').close());
 for(const id of ['uA','uB'])$(id).addEventListener('change',()=>{pushHist();uiAB=[$('uA').value,$('uB').value];mat=normU(uiAB.join('+'));sel=-1;if(applySaved(mat))flash('Tus parámetros guardados');renderAll()});
