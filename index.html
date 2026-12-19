@@ -1352,7 +1352,7 @@ function trProgHTML(j,o){const fe=j.mt==='fe';const P=HPOS[j.pos]||HPOS.plano;
  return `<div class="pgrid">
   ${row('Menú · Tipo de arco',o.arco,o.velSrc==='prev'?'El que usaste la última vez.':fe?'El que tienes puesto (tu programa).':'Pulsado en inox (recomendación de la app, ver tabla).')}
   ${row('Menú · Tipo de hilo',esc(o.hilo||'—'),'El tuyo')}${row('Menú · Gas',esc(o.gas||'—'),'El tuyo')}${row('Menú · Diámetro',o.diam?f1(o.diam)+' mm':'—','El tuyo')}
-  ${row('Velocidad de hilo (✱)',o.vel!=null?f1(o.vel)+' m/min':'—',o.velSrc==='prev'?`<b>La que te funcionó</b> en «${esc(o.prev.nombre||'trabajo anterior')}» (${new Date(o.prev.ts).toLocaleDateString('es-ES')}).`:o.velSrc==='mia'?'<b>La tuya</b>, guardada para este espesor, posición y unión.':o.velSrc==='rec'?`Recomendación: prueba real en ${mmS(o.rec.src[0])} mm (Welding Tips and Tricks), pasada a tu hilo de 1,0 mm (cálculo mío).`:'Sin prueba real para este caso: pon la tuya con la rueda ✱.')}
+  ${row('Velocidad de hilo (✱)',o.vel!=null?f1(o.vel)+' m/min':'—',o.velSrc==='prev'?`<b>La que te funcionó</b> en «${esc(o.prev.nombre||'trabajo anterior')}» (${new Date(o.prev.ts).toLocaleDateString('es-ES')}).`:o.velSrc==='mia'?'<b>La tuya</b>, guardada para este espesor, posición y unión.':o.velSrc==='rec'?'Recomendación. '+hRecTxt(o.rec,1):'Sin prueba real para este caso: pon la tuya con la rueda ✱.')}
   ${(()=>{const ab=jAB(j);return ab[0]!==ab[1]?row('Dos espesores',mmS(ab[0])+' + '+mmS(ab[1])+' mm','La máquina se pone para la pieza gruesa (UNIMIG; soldadores en foros dicen lo mismo) y el arco va dirigido a la gruesa para no agujerear la fina. Truco de un soldador: mover el hilo en «J», con el lado largo sobre la gruesa. Otro soldador prefiere un valor intermedio entre los dos espesores: si la fina se te agujerea, baja un poco el hilo.'):''})()}
   ${row('Corrección de tensión (#)',o.corr!=null?(o.corr>0?'+':'')+f1(o.corr):'La tuya',o.corr!=null?'La que usaste la última vez.':'No la toco: con tu programa usas +4,0 y te funciona.')}
   ${row('Ajuste · Relleno de cráter',o.crater,'Evita poros y grietas al final (ESAB, Kemppi).')}${row('Ajuste · Arranque en caliente',o.hot,'En hierro e inox solo si el inicio queda frío (Kemppi, ESAB).')}
@@ -1410,18 +1410,37 @@ function trNew(){const v=hv();const fe=mt!=='inox';const lo=Math.min(hq.a,hq.b),
  return {id:'t'+Date.now().toString(36),ts:Date.now(),nombre:'',mt:fe?'fe':'inox',mm:hi,mmA:hq.a,mmB:hq.b,pos:hq.pos,union:hUn(),hilo:v.hilo,gas:v.gas,diam:v.diam||1,med:{}}}
 // ===== Recomendación REAL por espesor, posición y unión (hierro) =====
 // Pruebas publicadas por Welding Tips and Tricks: hierro ER70S-6, hilo 0,035" (0,889 mm), gas C25 (Ar + 25 % CO₂), arco corto.
-// [espesor de la prueba en mm, velocidad de hilo en pulgadas/min, tensión V, url]
+// [espesor de la prueba en mm, velocidad de hilo en pulgadas/min, tensión V, url, diámetro del hilo de la prueba en pulgadas (si falta: 0,035)]
+const WTT='https://www.weldingtipsandtricks.com/';
 const HSRC={
- esq:{plano:[[3.2,149,18.1,'https://www.weldingtipsandtricks.com/mig-welding-11-ga-corner-flat.html']],
-      vdn:[[3.0,149,18.1,'https://weldmongerstore.com/blogs/weldingtipsandtricks/wm-blitz-video-11-115-volt-mig-11ga-3f-outside-corner-downhill-mig180'],[6.4,200,20,'https://www.weldingtipsandtricks.com/mig-welding-carbon-steel-outside-corner-joint-quarter-inch-settings.html']],
+ esq:{plano:[[3.2,149,18.1,WTT+'mig-welding-11-ga-corner-flat.html']],
+      vdn:[[3.0,149,18.1,'https://weldmongerstore.com/blogs/weldingtipsandtricks/wm-blitz-video-11-115-volt-mig-11ga-3f-outside-corner-downhill-mig180'],[6.4,200,20,WTT+'mig-welding-carbon-steel-outside-corner-joint-quarter-inch-settings.html']],
       horiz:[[4.8,190,18.6,'https://weldingtipsandtricks.com/mig-carbon-steel-316-thick-2f-outside-corner-settings.html']],
       vup:[[6.4,170,17.4,'https://weldingtipsandtricks.com/mig-welding-carbon-steel-quarter-inch-outside-corner-uphill-welderskills.html']]},
- t:{horiz:[[6.4,333,20,'https://www.weldingtipsandtricks.com/mig-welding-carbon-steel-quarter-inch-2f-tee-settings.html']],
-    vup:[[6.4,280,19,'https://www.weldingtipsandtricks.com/mig-carbon-steel-3f-tee-035-er70s6-welderskills.html']]}};
-const HSCALE=(0.889/1.0)**2;// tu hilo es de 1,0 mm: a la misma velocidad deposita más; para el mismo cordón, velocidad × (0,889/1,0)² ≈ 0,79
+ t:{horiz:[[3.0,250,19,WTT+'mig-welding-carbon-steel-11ga-030-wire-2f-tee.html',0.030],[3.0,330,19,WTT+'mig-welding-carbon-steel-11ga-2F-tee-push-angle-settings.html',0.030],[1.6,305,18,WTT+'mig-weld-carbon-steel-thinwall-square-tube-fillet-settings.html',0.025],[6.4,333,20,WTT+'mig-welding-carbon-steel-quarter-inch-2f-tee-settings.html']],
+    vup:[[3.0,227,16,'https://weldingtipsandtricks.com/mig-weld-carbon-steel-11ga-uphill-3f-tee-030-settings.html',0.030],[6.4,280,19,WTT+'mig-carbon-steel-3f-tee-035-er70s6-welderskills.html']]},
+ // tubo cuadrado de 3 mm a inglete; la página no dice la posición
+ ing:{_:[[3.0,345,20.5,WTT+'mig-welding-square-tubing-11ga.html',0.025]]}};
 const UNION2={esq:'Esquina exterior',t:'En T / rincón',tope:'A tope'};
-function hRecFor(M,lo,hi,pos,un){if(M!=='fe')return null;const L=((HSRC[un]||{})[pos])||[];const mm=hi;const r=L.filter(x=>Math.abs(x[0]-mm)<=0.6).sort((a,b)=>Math.abs(a[0]-mm)-Math.abs(b[0]-mm))[0];
- if(!r)return null;const ms=r[1]*0.0254;return {vel:Math.round(ms*HSCALE*10)/10,src:r,ms}}
+// qué pruebas valen para cada pieza, y con qué espesor se busca
+const HMAP={esq:['esq'],t:['t'],tope:[],ing:['ing','esq'],placa:['t'],enc_ancha:['t'],enc_igual:['esq']};
+const HUSE_LO={t:1,placa:1,enc_ancha:1};// cordón en ángulo: manda la pieza más fina
+const HPOSNEAR={plano:['horiz','vdn','vup'],horiz:['plano','vup','vdn'],vup:['horiz','plano','vdn'],vdn:['plano','horiz','vup'],techo:['horiz','plano','vup','vdn']};
+function hPick(un,pos,mm){const L=((HSRC[un]||{})[pos])||((HSRC[un]||{})._)||[];const c=L.filter(x=>Math.abs(x[0]-mm)<=0.6);if(!c.length)return null;
+ const d=Math.min(...c.map(x=>Math.abs(x[0]-mm)));const same=c.filter(x=>Math.abs(x[0]-mm)===d).map(x=>{const w=x[4]||0.035;const ms=x[1]*0.0254;return {src:x,ms,w,vel:Math.round(ms*(w*25.4/1.0)**2*10)/10}}).sort((p,q)=>p.vel-q.vel);
+ return Object.assign({},same[0],{alt:same.slice(1),un,pos,posReal:!!((HSRC[un]||{})[pos])})}
+function hRecFor(M,lo,hi,pos,un){if(M!=='fe')return null;const mm=HUSE_LO[un]?lo:hi;const U=HMAP[un]||[un];
+ for(const u of U){const r=hPick(u,pos,mm);if(r)return Object.assign(r,{approx:false})}
+ const U2=U.length?U:['esq'];
+ for(const p of (U.length?[]:[pos]).concat(HPOSNEAR[pos]||[]))for(const u of U2){const r=hPick(u,p,mm);if(r)return Object.assign(r,{approx:true})}
+ return null}
+const HUN_N={esq:'esquina exterior',t:'en T',ing:'tubo a inglete'};
+function hRecTxt(R,short){if(!R)return '';const w=R.w,wmm=String(Math.round(w*25.4*100)/100).replace('.',',');const f=String(Math.round((w*25.4)**2*100)/100).replace('.',',');
+ const pn=(HPOS[R.pos]||{}).n||'';const where=R.un==='ing'?'tubo cuadrado a inglete (la página no dice la posición)':HUN_N[R.un]+', '+pn.toLowerCase();
+ const head=R.approx?`<b>Aproximación, no prueba:</b> no hay prueba real para este caso; uso la más parecida, `:'Prueba real, ';
+ const link=`<a href="${R.src[3]}" target="_blank" rel="noopener">Welding Tips and Tricks</a>`;
+ if(short)return head+`${where}, ${mmS(R.src[0])} mm (${link}), pasada a tu hilo de 1,0 mm (cálculo mío).`;
+ return head+`${where}, ${mmS(R.src[0])} mm: ${f1(R.ms)} m/min y ${String(R.src[2]).replace('.',',')} V con hilo de ${wmm} mm, Ar + 25 % CO₂, arco corto (${link}). Pasado a tu hilo de 1,0 mm (× ${f}, cálculo mío).`+(R.alt&&R.alt.length?` Otra prueba del mismo caso da ${R.alt.map(x=>f1(x.vel)).join(' / ')} m/min: te pongo la más baja, que da el cordón más fino.`:'')+' La corrección no la toco: con pulsado la tensión de la prueba no vale.'}
 const PIEZA={ang:'Ángulo (chapas)',ing:'Tubo a inglete',placa:'Tubo con placa',encima:'Tubo con chapa encima'};
 const hUn=()=>{const pz=hq.pieza||'ang';return pz==='ang'?(hq.union||'esq'):pz==='encima'?'enc_'+(hq.enc||'ancha'):pz};
 const hKey=()=>{const lo=Math.min(hq.a,hq.b),hi=Math.max(hq.a,hq.b);return [mt==='inox'?'inox':'fe',lo,hi,hq.pos,hUn()].join('|')};
@@ -1461,7 +1480,7 @@ function hSelRender(){const el=$('hSel');if(!el)return;const fe=mt!=='inox';cons
   ${hDraw(hUn(),hq.pos)}
   <div class="hreg">
    <div class="hrrow${isRec?' on':''}"><div><span class="hrl">Recomendación</span><b>${R?f1(R.vel)+' m/min':'—'}</b></div>
-    <div class="hrs">${R?`Prueba real en ${mmS(R.src[0])} mm: ${f1(R.ms)} m/min y ${String(R.src[2]).replace('.',',')} V con hilo de 0,9 mm, Ar + 25 % CO₂, arco corto (<a href="${R.src[3]}" target="_blank" rel="noopener">Welding Tips and Tricks</a>). Pasado a tu hilo de 1,0 mm (× 0,79, cálculo mío). La corrección no la toco: con pulsado la tensión de la prueba no vale.`:fe?'No tengo una prueba real para esta pieza, espesor, posición y unión. No me invento el número: pon la tuya con la rueda ✱ y guárdala.':'En inox no tengo pruebas reales todavía. Pon la tuya con la rueda ✱ y guárdala.'}</div></div>
+    <div class="hrs">${R?hRecTxt(R):fe?'No tengo ninguna prueba real ni parecida para este espesor y unión. No me invento el número: pon la tuya con la rueda ✱ y guárdala.':'En inox no tengo pruebas reales todavía. Pon la tuya con la rueda ✱ y guárdala.'}</div></div>
    <div class="hrrow${isMia?' on':''}"><div><span class="hrl">La tuya</span><b>${mia?f1(mia.vel)+' m/min'+(mia.corr!=null?' · corr. '+(+mia.corr>0?'+':'')+f1(mia.corr):''):'—'}</b></div>
     <div class="hrs">${mia?'Guardada el '+new Date(mia.ts).toLocaleDateString('es-ES')+' para '+(lo===hi?mmS(lo):mmS(lo)+' + '+mmS(hi))+' mm · '+HPOS[hq.pos].n+' · '+UNION[hUn()]+'.':'Todavía no tienes la tuya para este caso. Ajusta en el panel con las ruedas y dale a «Guardar lo del panel como la mía».'}</div></div>
    <div class="hrbt"><button class="btn${isRec?' y':''}" data-hrec="1" ${R?'':'disabled'}>Dejar la recomendación</button><button class="btn${isMia?' y':''}" data-hmia="1" ${mia?'':'disabled'}>Poner la mía</button></div>
