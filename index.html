@@ -1233,7 +1233,7 @@ function u8Put(html){const root=$('u82');const tb=$('trab');if(!root.querySelect
   for(const s of ['.u8sk','.u8info','#hRec']){const x=root.querySelector(s),y=tmp.querySelector(s);if(x&&y&&x.innerHTML!==y.innerHTML){if(s==='#hRec'){const open=[...x.querySelectorAll('.whyr:not([hidden])')].map(r=>r.dataset.hwhyr);x.innerHTML=y.innerHTML;open.forEach(k=>{const r=x.querySelector(`[data-hwhyr="${k}"]`),bt=x.querySelector(`[data-hwhy="${k}"]`);if(r)r.hidden=false;if(bt)bt.textContent='¿Por qué? ▴'})}else x.innerHTML=y.innerHTML}}
  const nl=root.querySelector('.u8list');if(nl)nl.scrollTop=st;hPickRender()}
 function u8Scroll(){const el=document.querySelector('#u82 .u8list .u8l.on'),ls=el&&el.parentElement;if(!el)return;const t=el.offsetTop-ls.offsetTop;if(t<ls.scrollTop)ls.scrollTop=t;else if(t+el.offsetHeight>ls.scrollTop+ls.clientHeight)ls.scrollTop=t+el.offsetHeight-ls.clientHeight}
-function u8Step(k,d){const v=cur();if(k==='volt'&&v.volt!=null){const P=v.arco==='Pulsado',mn=P?10:8,mx=P?50:60;const nv=Math.min(mx,Math.max(mn,+v.volt+d*0.25));const dd=nv-(+v.volt);v.volt=Math.round(nv*100)/100;if(v.sin!=='OFF')v.corr=Math.round(((+v.corr||0)+dd)*100)/100;hSave();return renderU82()}
+function u8Step(k,d){const v=cur();if(k==='volt'&&v.volt==null&&v.sin!=='OFF'){v.corr=Math.round(((+v.corr||0)+d*0.25)*100)/100;hSave();return renderU82()}if(k==='volt'&&v.volt!=null){const P=v.arco==='Pulsado',mn=P?10:8,mx=P?50:60;const nv=Math.min(mx,Math.max(mn,+v.volt+d*0.25));const dd=nv-(+v.volt);v.volt=Math.round(nv*100)/100;if(v.sin!=='OFF')v.corr=Math.round(((+v.corr||0)+dd)*100)/100;hSave();return renderU82()}
  if(HNUM[k]){let [mn,mx,st]=HNUM[k];if(k==='cratv'&&v.vel!=null)mx=Math.min(mx,+v.vel);if(k==='cratu'&&v.volt!=null)mx=Math.min(mx,+v.volt);const c=v[k]!=null&&v[k]!==''?+v[k]:(k==='caudal'?11:k==='stick'?12:k==='corr'?0:mn);v[k]=Math.round(Math.min(mx,Math.max(mn,c+d*st))*100)/100}
  else if(HOPT[k]){const o=optsOf(k);const j=o.findIndex(x=>String(x)===String(v[k]));v[k]=o[(j+d+o.length)%o.length]}
  if(k==='vel'||k==='arco'||k==='sin')hSyncV(v);
@@ -1326,8 +1326,14 @@ const HREAL={8:6.0};
 const hMine=v=>v&&v.arco==='Pulsado'&&/ER70S/.test(v.hilo||'')&&/8%/.test(v.gas||'')&&+v.diam===1;
 const hFit=(()=>{const n=HDAT.length,sx=HDAT.reduce((s,p)=>s+p[0],0),sy=HDAT.reduce((s,p)=>s+p[1],0),sxx=HDAT.reduce((s,p)=>s+p[0]*p[0],0),sxy=HDAT.reduce((s,p)=>s+p[0]*p[1],0);const m=(n*sxy-sx*sy)/(n*sxx-sx*sx);return {m,b:(sy-m*sx)/n,lo:HTAB[0][0],hi:HTAB[HTAB.length-1][0]}})();
 const hInt=(vel,col)=>{vel=+vel;if(!(vel>=hFit.lo-1e-9&&vel<=hFit.hi+1e-9))return null;for(let k=0;k<HTAB.length-1;k++){const a=HTAB[k],b=HTAB[k+1];if(vel>=a[0]-1e-9&&vel<=b[0]+1e-9){const f=b[0]===a[0]?0:(vel-a[0])/(b[0]-a[0]);return a[col]+f*(b[col]-a[col])}}return HTAB[HTAB.length-1][col]};
-const ampAt=vel=>{const a=hInt(vel,1);return a==null?null:Math.round(a)};
-const baseV=vel=>{const x=hInt(vel,2);return x==null?null:Math.round((x-4)*4)/4};// tensión con corrección 0, en pasos de 0,25
+// fuera de 4,1–9,5 m/min: se prolonga la línea con la recta de los 6 puntos más cercanos (estimado)
+const HLO=HTAB[0][0],HHI=HTAB[HTAB.length-1][0];
+const hOut=vel=>(+vel)<HLO-1e-9||(+vel)>HHI+1e-9;
+const hIntX=(vel,col)=>{vel=+vel;const r=hInt(vel,col);if(r!=null)return r;if(!(vel>=2&&vel<=13))return null;
+ const P=vel<HLO?HTAB.slice(0,6):HTAB.slice(-6);const n=P.length,sx=P.reduce((a,p)=>a+p[0],0),sy=P.reduce((a,p)=>a+p[col],0),sxx=P.reduce((a,p)=>a+p[0]*p[0],0),sxy=P.reduce((a,p)=>a+p[0]*p[col],0);
+ const m=(n*sxy-sx*sy)/(n*sxx-sx*sx),b0=(sy-m*sx)/n;return b0+m*vel};
+const ampAt=vel=>{const a=hIntX(vel,1);return a==null?null:Math.round(a)};
+const baseV=vel=>{const x=hIntX(vel,2);return x==null?null:Math.round((x-4)*4)/4};// tensión con corrección 0, en pasos de 0,25
 const velFor=a=>{for(let k=0;k<HTAB.length-1;k++){const p=HTAB[k],q=HTAB[k+1];if(a>=p[1]&&a<=q[1]){const f=q[1]===p[1]?0:(a-p[1])/(q[1]-p[1]);return Math.round((p[0]+f*(q[0]-p[0]))*10)/10}}return Math.round((a-hFit.b)/hFit.m*10)/10};
 const inData=vel=>vel>=hFit.lo-0.05&&vel<=hFit.hi+0.05;
 // La máquina muestra la tensión cortando al primer decimal (34,25 → 34,2)
@@ -1439,12 +1445,12 @@ const HANG=(un,pos)=>{const T=un==='t'||un==='placa'||un==='enc_ancha';
  return {plano:`Empujando 5–15°, ${w}`,horiz:`Empujando 5–15°, ${w}${T?', bajada 0–15° hacia la pieza de abajo':''}`,vup:'Empujando hacia arriba 5–15°',vdn:'Hilo al borde delantero del baño, sin meterte en él',techo:'Pistola casi perpendicular, avance rápido y vaivén muy estrecho'}[pos]||''};
 const HMOV={plano:'Recto; vaivén pequeño solo si hay separación grande',horiz:'Recto o vaivén pequeño con una pausa arriba para no morder',vup:'Vaivén pequeño, subiendo',vdn:'Recto, sin vaivén',techo:'Rápido y estrecho para que no se caiga'};
 const HREC_FIJO={caudal:12,stick:10,crater:'OFF'};
-function hRecFull(R,un,pos){const v=hv();const corr=(+v.corr||0);const P=R.pos;
+function hRecFull(R,un,pos){const v=hv();const corr=HDEF.fe.corr;const P=R.pos;
  const tec=(R.src&&R.src[5])||HMOV[pos];const tecSrc=(R.src&&R.src[5])?'la prueba':'Miller';
  const rows=[['Programa',`${v.prog||'JMR 37'} · ${v.arco||'Pulsado'} · ${v.hilo||'Fe ER70S'} ${String(v.diam||1).replace('.',',')} mm · ${v.gas||'Ar + 8 % CO₂'}`,'tu máquina'],
   ['✱ Velocidad de hilo',f1(R.vel)+' m/min',R.approx?'aproximación':'prueba real'],
   ['# Corrección',(corr>0?'+':'')+f1(corr)+' V','la tuya: con pulsado no hay prueba'],
-  ['Tensión',baseV(R.vel)==null?'la pone la máquina (tu línea sinérgica no tiene dato por debajo de 4,1 m/min)':f1(baseV(R.vel)+corr)+' V','tu línea sinérgica'],
+  ['Tensión',baseV(R.vel)==null?'—':f1(baseV(R.vel)+corr)+' V',hOut(R.vel)?'estimada: tu línea sinérgica medida va de 4,1 a 9,5 m/min y la prolongo':'tu línea sinérgica'],
   ['Crater filling','OFF','cordón corto'],
   ['Caudal de gas',HREC_FIJO.caudal+' l/min','20–25 CFH de las pruebas'],
   ['Hilo fuera (tubo–pieza)',HREC_FIJO.stick+' mm','10–12 mm, Welding Tips and Tricks y Lincoln'],
@@ -1484,7 +1490,7 @@ function hDraw(un,pos){const G='#9aa0aa',G2='#7f858f',S='#5d636c',O='#f39a1e',R=
  const L={plano:'En corte: sueldas desde arriba',horiz:'En corte: soplete de lado',techo:'En corte: sueldas desde abajo'}[pos]||'';
  return `<svg viewBox="0 0 360 350" class="hdraw"><g transform="translate(${cx} ${cy}) rotate(${rot}) translate(${-tp[0]} ${-tp[1]})">${body}${weld}</g>${arr(x1,y1,x2,y2)}${lbl(L)}</svg>`}
 const hMias=()=>{if(!HV.mias||typeof HV.mias!=='object')HV.mias={};return HV.mias};
-function hApplyRec(R){const v=hv();Object.assign(v,HREC_FIJO);hApplyVel(R.vel,null)}
+function hApplyRec(R){const v=hv();Object.assign(v,HREC_FIJO);hApplyVel(R.vel,HDEF.fe.corr)}
 function hApplyVel(vel,corr){const v=hv();v.vel=vel;if(corr!=null){const d=(+corr)-(+v.corr||0);v.corr=corr;if(v.volt!=null)v.volt=Math.round((+v.volt+d)*100)/100}hSyncV(v);if(hMine(v)&&v.sin!=='OFF'&&baseV(v.vel)==null)v.volt=null;G=null;u8.s='medida';u8.i=1;u8.list=null;u8.store=null;u8.copy=null;u8.edit=null;u8.ask=null;hSave();renderU82()}
 let hInit={};
 function hSelRender(){const el=$('hSel');if(!el)return;const fe=mt!=='inox';const lo=Math.min(hq.a,hq.b),hi=Math.max(hq.a,hq.b);
@@ -1504,11 +1510,11 @@ function hSelRender(){const el=$('hSel');if(!el)return;const fe=mt!=='inox';cons
 function hPickRender(){const el=$('hPick');if(!el)return;const fe=mt!=='inox';const lo=Math.min(hq.a,hq.b),hi=Math.max(hq.a,hq.b);
  const R=hRecFor(fe?'fe':'inox',lo,hi,hq.pos,hUn());const mia=hMias()[hKey()];const v=hv();
  const same=(x)=>x&&Math.abs((+v.vel||0)-x.vel)<0.05&&(x.corr==null||Math.abs((+v.corr||0)-(+x.corr))<0.05);
- const isRec=R&&Math.abs((+v.vel||0)-R.vel)<0.05,isMia=same(mia);
+ const isRec=same(R&&{vel:R.vel,corr:HDEF.fe.corr}),isMia=same(mia);
  const cs=c=>c==null?'':' · '+((+c)>0?'+':'')+f1(+c);
  const hand=R?[['Gas',HREC_FIJO.caudal+' l/min'],['Hilo fuera',HREC_FIJO.stick+' mm'],['Pistola',HANG(hUn(),hq.pos)],['Movimiento',(R.src&&R.src[5])||HMOV[hq.pos]]]:[];
  el.innerHTML=`<div class="hpick">
-  <div class="hpbt"><button data-hrec="1" class="${isRec&&!isMia?'on':''}" ${R?'':'disabled'}><span>Recomendación${R&&R.approx?' <i>aprox.</i>':''}</span><b>${R?f1(R.vel)+' m/min'+cs(v.corr):'sin dato'}</b></button>
+  <div class="hpbt"><button data-hrec="1" class="${isRec&&!isMia?'on':''}" ${R?'':'disabled'}><span>Recomendación${R&&R.approx?' <i>aprox.</i>':''}</span><b>${R?f1(R.vel)+' m/min'+cs(HDEF.fe.corr):'sin dato'}</b></button>
   <button data-hmia="1" class="${isMia?'on':''}" ${mia?'':'disabled'}><span>La mía</span><b>${mia?f1(mia.vel)+' m/min'+cs(mia.corr):'aún no tienes'}</b></button></div>
   ${!isRec&&!isMia?`<button class="btn y hpsave" data-hsave="1">💾 Guardar lo de la pantalla como la mía (${f1(+v.vel||0)} m/min${cs(v.corr)})</button>`:mia?'':`<p class="mut hpnote">Para la tuya: cambia en la pantalla con las ruedas y guárdala.</p>`}
   ${hand.length?`<div class="hhand">${hand.map(([a,b])=>`<div><span>${a}</span><b>${b}</b></div>`).join('')}</div>`:''}
