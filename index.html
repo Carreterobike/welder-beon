@@ -1423,7 +1423,8 @@ const HSRC={
       vdn:[[3.0,149,18.1,'https://weldmongerstore.com/blogs/weldingtipsandtricks/wm-blitz-video-11-115-volt-mig-11ga-3f-outside-corner-downhill-mig180',0,'Bajando, recto, sin vaivén'],[6.4,200,20,WTT+'mig-welding-carbon-steel-outside-corner-joint-quarter-inch-settings.html',0,'Raíz bajando y peinado subiendo (dos pasadas)']],
       horiz:[[4.8,190,18.6,'https://weldingtipsandtricks.com/mig-carbon-steel-316-thick-2f-outside-corner-settings.html',0,'']],
       vup:[[6.4,170,17.4,'https://weldingtipsandtricks.com/mig-welding-carbon-steel-quarter-inch-outside-corner-uphill-welderskills.html',0,'']]},
- t:{horiz:[[3.0,250,19,WTT+'mig-welding-carbon-steel-11ga-030-wire-2f-tee.html',0.030,'«e» pequeñas, siempre al borde delantero del baño'],[3.0,330,19,WTT+'mig-welding-carbon-steel-11ga-2F-tee-push-angle-settings.html',0.030,'Recto, casi sin mover'],[1.6,305,18,WTT+'mig-weld-carbon-steel-thinwall-square-tube-fillet-settings.html',0.025,'Vaivén lateral muy pequeño, sin pasarte del borde'],[6.4,333,20,WTT+'mig-welding-carbon-steel-quarter-inch-2f-tee-settings.html',0,'Uves pequeñas siguiendo el borde delantero del baño']],
+ t:{plano:[[6.4,333,20,'https://weldingtipsandtricks.com/mig-welding-carbon-steel-quarter-inch-1f-tee-settings.html',0,'Uves pequeñas siguiendo el borde delantero del baño']],
+    horiz:[[3.0,250,19,WTT+'mig-welding-carbon-steel-11ga-030-wire-2f-tee.html',0.030,'«e» pequeñas, siempre al borde delantero del baño'],[3.0,330,19,WTT+'mig-welding-carbon-steel-11ga-2F-tee-push-angle-settings.html',0.030,'Recto, casi sin mover'],[1.6,305,18,WTT+'mig-weld-carbon-steel-thinwall-square-tube-fillet-settings.html',0.025,'Vaivén lateral muy pequeño, sin pasarte del borde'],[6.4,333,20,WTT+'mig-welding-carbon-steel-quarter-inch-2f-tee-settings.html',0,'Uves pequeñas siguiendo el borde delantero del baño']],
     vup:[[3.0,227,16,'https://weldingtipsandtricks.com/mig-weld-carbon-steel-11ga-uphill-3f-tee-030-settings.html',0.030,'Vaivén sencillo, subiendo'],[6.4,280,19,WTT+'mig-carbon-steel-3f-tee-035-er70s6-welderskills.html',0,'Triángulos siguiendo el borde delantero del baño']]},
  // tubo cuadrado de 3 mm a inglete; la página no dice la posición
  ing:{_:[[3.0,345,20.5,WTT+'mig-welding-square-tubing-11ga.html',0.025,'Orden: primero la esquina de fuera, luego las caras de dentro hacia fuera y el rincón al final']]}};
@@ -1432,14 +1433,26 @@ const UNION2={esq:'Esquina exterior',t:'En T / rincón',tope:'A tope'};
 const HMAP={esq:['esq'],t:['t'],tope:[],ing:['ing','esq'],placa:['t'],enc_ancha:['t'],enc_igual:['esq']};
 const HUSE_LO={t:1,placa:1,enc_ancha:1};// cordón en ángulo: manda la pieza más fina
 const HPOSNEAR={plano:['horiz','vdn','vup'],horiz:['plano','vup','vdn'],vup:['horiz','plano','vdn'],vdn:['plano','horiz','vup'],techo:['horiz','plano','vup','vdn']};
-function hPick(un,pos,mm){const L=((HSRC[un]||{})[pos])||((HSRC[un]||{})._)||[];const c=L.filter(x=>Math.abs(x[0]-mm)<=0.6);if(!c.length)return null;
+function hPick(un,pos,mm){const L=((HSRC[un]||{})[pos])||((HSRC[un]||{})._)||[];const c=L.filter(x=>Math.abs(x[0]-mm)<=0.25);if(!c.length)return null;
  const d=Math.min(...c.map(x=>Math.abs(x[0]-mm)));const same=c.filter(x=>Math.abs(x[0]-mm)===d).map(x=>{const w=x[4]||0.035;const ms=x[1]*0.0254;return {src:x,ms,w,vel:Math.round(ms*(w*25.4/1.0)**2*10)/10}}).sort((p,q)=>p.vel-q.vel);
  return Object.assign({},same[0],{alt:same.slice(1),un,pos,posReal:!!((HSRC[un]||{})[pos])})}
+// tensión por espesor en arco corto con C25 (Welding Tips and Tricks, short-circuit-mig-wire-speed)
+const HVOLT=[[0.6,14],[0.8,15],[0.9,15],[1.2,16],[1.6,17],[3.2,18],[4.8,19],[6.4,20],[7.9,22],[9.5,24]];
+const hVoltMm=mm=>{const T=HVOLT;if(mm<=T[0][0])return T[0][1];if(mm>=T[T.length-1][0])return T[T.length-1][1];for(let i=0;i<T.length-1;i++){const a=T[i],b=T[i+1];if(mm>=a[0]&&mm<=b[0])return Math.round((a[1]+(mm-a[0])/(b[0]-a[0])*(b[1]-a[1]))*4)/4}};
+const HVURL='https://weldingtipsandtricks.com/short-circuit-mig-wire-speed.html';
+// estimación para espesores sin prueba: se interpola entre las pruebas reales de la unión (plano/horizontal) y se ajusta la posición
+function hEst(U,pos,mm){const pts={};
+ for(const u of U)for(const p of ['plano','horiz','_'])for(const x of ((HSRC[u]||{})[p]||[])){const w=x[4]||0.035;const vel=x[1]*0.0254*(w*25.4)**2;const k=x[0];if(pts[k]==null||vel<pts[k].vel)pts[k]={mm:k,vel,volt:+x[2],url:x[3]}}
+ const P=Object.values(pts).sort((a,b)=>a.mm-b.mm);let vel,kind,A,B;
+ if(mm<=P[0].mm){A=P[0];vel=A.vel*mm/A.mm;kind='prop'}
+ else if(mm>=P[P.length-1].mm){A=P[P.length-2];B=P[P.length-1];const m=(B.vel-A.vel)/(B.mm-A.mm);vel=B.vel+Math.max(0,m)*(mm-B.mm);kind='extra'}
+ else{for(let i=0;i<P.length-1;i++)if(mm>=P[i].mm&&mm<=P[i+1].mm){A=P[i];B=P[i+1];break}vel=A.vel+(mm-A.mm)/(B.mm-A.mm)*(B.vel-A.vel);kind='interp'}
+ const volt=kind==='interp'?Math.round((A.volt+(mm-A.mm)/(B.mm-A.mm)*(B.volt-A.volt))*4)/4:hVoltMm(mm);
+ const pf=pos==='vup'?0.9:1;vel=Math.min(9.5,Math.max(1.0,vel*pf));
+ return {vel:Math.round(vel*10)/10,volt,approx:true,est:{kind,A,B,pf,mm},un:U[0],pos}}
 function hRecFor(M,lo,hi,pos,un){if(M!=='fe')return null;const mm=HUSE_LO[un]?lo:hi;const U=HMAP[un]||[un];
- for(const u of U){const r=hPick(u,pos,mm);if(r)return Object.assign(r,{approx:false})}
- const U2=U.length?U:['esq'];
- for(const p of (U.length?[]:[pos]).concat(HPOSNEAR[pos]||[]))for(const u of U2){const r=hPick(u,p,mm);if(r)return Object.assign(r,{approx:true})}
- return null}
+ for(const u of U){const r=hPick(u,pos,mm);if(r)return Object.assign(r,{approx:false,volt:+r.src[2]})}
+ return hEst(U.length?U:['esq'],pos,mm)}
 const HANG=(un,pos)=>{const T=un==='t'||un==='placa'||un==='enc_ancha';
  const w=T?'apuntando al rincón a 45° entre las dos piezas':'centrada en la esquina';
  return {plano:`Empujando 5–15°, ${w}`,horiz:`Empujando 5–15°, ${w}${T?', bajada 0–15° hacia la pieza de abajo':''}`,vup:'Empujando hacia arriba 5–15°',vdn:'Hilo al borde delantero del baño, sin meterte en él',techo:'Pistola casi perpendicular, avance rápido y vaivén muy estrecho'}[pos]||''};
@@ -1449,8 +1462,8 @@ function hRecFull(R,un,pos){const v=hv();
  const tec=(R.src&&R.src[5])||HMOV[pos];const tecSrc=(R.src&&R.src[5])?'la prueba':'Miller';
  const rows=[['Tipo de arco','Corto, sinergia OFF (manual)','el de la prueba'],
   ['Hilo y gas',`${v.hilo||'Fe ER70S'} ${String(v.diam||1).replace('.',',')} mm · ${v.gas||'Ar + 8 % CO₂'}`,'los tuyos (la prueba usó Ar + 25 % CO₂)'],
-  ['Velocidad de hilo',f1(R.vel)+' m/min',(R.approx?'aproximación; ':'prueba real; ')+'pasada a tu hilo de 1,0 mm'],
-  ['Tensión',f1(+R.src[2])+' V',R.approx?'aproximación: la de la prueba más parecida':'la de la prueba'],
+  ['Velocidad de hilo',f1(R.vel)+' m/min',R.est?'estimada a partir de las pruebas reales (abajo te explico cómo)':'prueba real, pasada a tu hilo de 1,0 mm'],
+  ['Tensión',tr1(R.volt)+' V',R.est?(R.est.kind==='interp'?'entre las tensiones de las dos pruebas':'tabla de tensión por espesor de Welding Tips and Tricks (arco corto, C25)'):'la de la prueba'],
   ['Crater filling','OFF','cordón corto'],
   ['Caudal de gas',HREC_FIJO.caudal+' l/min','20–25 CFH de las pruebas'],
   ['Hilo fuera (tubo–pieza)',HREC_FIJO.stick+' mm','10–12 mm, Welding Tips and Tricks y Lincoln'],
@@ -1459,7 +1472,11 @@ function hRecFull(R,un,pos){const v=hv();
   ['Velocidad de avance','—','las pruebas no la dan']];
  return `<table class="hrtab">${rows.map(r=>`<tr><td>${r[0]}</td><td><b>${r[1]}</b><span>${r[2]}</span></td></tr>`).join('')}</table>`}
 const HUN_N={esq:'esquina exterior',t:'en T',ing:'tubo a inglete'};
-function hRecTxt(R,short){if(!R)return '';const w=R.w,wmm=String(Math.round(w*25.4*100)/100).replace('.',',');const f=String(Math.round((w*25.4)**2*100)/100).replace('.',',');
+function hRecTxt(R,short){if(!R)return '';
+ if(R.est){const e=R.est,lk=u=>`<a href="${u}" target="_blank" rel="noopener">prueba</a>`;const g=x=>`${mmS(x.mm)} mm (${f1(x.vel)} m/min, ${lk(x.url)})`;
+  const how=e.kind==='interp'?`Tu espesor (${mmS(e.mm)} mm) está entre dos pruebas reales: ${g(e.A)} y ${g(e.B)}. Te pongo el punto intermedio que le toca.`:e.kind==='prop'?`Es más fino que la prueba real más fina, ${g(e.A)}. Bajo el hilo en la misma proporción que el espesor.`:`Es más gordo que la prueba real más gruesa, ${g(e.B)}. Sigo la misma subida que hay entre las dos últimas pruebas.`;
+  if(short)return '<b>Estimada:</b> '+how;
+  return `<b>Estimada, no es una prueba.</b> ${how}${e.pf<1?' En vertical hacia arriba, un 10 % menos de hilo, como dice Welding Tips and Tricks.':''} ${e.kind==='interp'?'La tensión, igual: entre las de las dos pruebas.':`La tensión sale de su <a href="${HVURL}" target="_blank" rel="noopener">tabla por espesor</a> para arco corto con C25.`} Velocidades ya pasadas a tu hilo de 1,0 mm.`}const w=R.w,wmm=String(Math.round(w*25.4*100)/100).replace('.',',');const f=String(Math.round((w*25.4)**2*100)/100).replace('.',',');
  const pn=(HPOS[R.pos]||{}).n||'';const where=R.un==='ing'?'tubo cuadrado a inglete (la página no dice la posición)':HUN_N[R.un]+', '+pn.toLowerCase();
  const head=R.approx?`<b>Aproximación, no prueba:</b> no hay prueba real para este caso; uso la más parecida, `:'Prueba real, ';
  const link=`<a href="${R.src[3]}" target="_blank" rel="noopener">Welding Tips and Tricks</a>`;
@@ -1492,7 +1509,7 @@ function hDraw(un,pos){const G='#9aa0aa',G2='#7f858f',S='#5d636c',O='#f39a1e',R=
 const hMias=()=>{if(!HV.mias||typeof HV.mias!=='object')HV.mias={};return HV.mias};
 const HK=['prog','arco','sin','volt','corr','vel','caudal','stick','crater'];
 // la recomendación es la prueba real: arco corto, tensión y hilo de la prueba, sin sinergia (manual)
-const hRecState=R=>Object.assign({prog:'',arco:'Corto',sin:'OFF',volt:+R.src[2],vel:R.vel},HREC_FIJO);
+const hRecState=R=>Object.assign({prog:'',arco:'Corto',sin:'OFF',volt:+R.volt,vel:R.vel},HREC_FIJO);
 function hApplyState(st){const v=hv();for(const k of HK)if(k in st)v[k]=st[k];G=null;u8.s='medida';u8.i=1;u8.list=null;u8.store=null;u8.copy=null;u8.edit=null;u8.ask=null;hSave();renderU82()}
 function hApplyRec(R){hApplyState(hRecState(R))}
 function hApplyMia(m){if(m&&m.arco)hApplyState(m);else if(m)hApplyVel(m.vel,m.corr)}
@@ -1520,7 +1537,7 @@ function hPickRender(){const el=$('hPick');if(!el)return;const fe=mt!=='inox';co
  const cs=c=>c==null?'':' · '+((+c)>0?'+':'')+f1(+c);
  const hand=R?[['Gas',HREC_FIJO.caudal+' l/min'],['Hilo fuera',HREC_FIJO.stick+' mm'],['Pistola',HANG(hUn(),hq.pos)],['Movimiento',(R.src&&R.src[5])||HMOV[hq.pos]]]:[];
  el.innerHTML=`<div class="hpick">
-  <div class="hpbt"><button data-hrec="1" class="${isRec&&!isMia?'on':''}" ${R?'':'disabled'}><span>Recomendación${R&&R.approx?' <i>aprox.</i>':''}</span><b>${R?f1(R.vel)+' m/min · '+f1(+R.src[2])+' V':'sin dato'}</b></button>
+  <div class="hpbt"><button data-hrec="1" class="${isRec&&!isMia?'on':''}" ${R?'':'disabled'}><span>Recomendación${R&&R.est?' <i>estimada</i>':''}</span><b>${R?f1(R.vel)+' m/min · '+tr1(R.volt)+' V':'sin dato'}</b></button>
   <button data-hmia="1" class="${isMia?'on':''}" ${mia?'':'disabled'}><span>La mía</span><b>${mia?f1(mia.vel)+' m/min'+(mia.arco&&mia.arco!=='Pulsado'?vs(mia):cs(mia.corr)):'aún no tienes'}</b></button></div>
   ${!isRec&&!isMia?`<button class="btn y hpsave" data-hsave="1">💾 Guardar lo de la pantalla como la mía (${f1(+v.vel||0)} m/min${v.arco==='Pulsado'?cs(v.corr):v.volt!=null?' · '+f1(+v.volt)+' V':''})</button>`:mia?'':`<p class="mut hpnote">Para la tuya: cambia en la pantalla con las ruedas y guárdala.</p>`}
   ${hand.length?`<div class="hhand">${hand.map(([a,b])=>`<div><span>${a}</span><b>${b}</b></div>`).join('')}</div>`:''}
